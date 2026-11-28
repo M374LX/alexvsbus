@@ -86,6 +86,9 @@ static int draw_offset_y;
 static int draw_max_x;
 static int draw_max_y;
 
+//Whether or not flickering stuff is shown (toggled every frame)
+static bool flicker_show;
+
 //------------------------------------------------------------------------------
 
 //Function prototypes
@@ -197,6 +200,9 @@ void renderer_draw(int screen_type, int input_state, int wipe_value)
 
 	Rectangle src;
 	Rectangle dst;
+
+	//Toggle flickering stuff
+	flicker_show = !flicker_show;
 
 	//Start drawing on the game's virtual screen
 	BeginTextureMode(vscreen);
@@ -702,13 +708,15 @@ static void draw_play()
 	}
 
 	//Player character
-	if (ctx->player.visible) {
-		spr = data_player_anim_sprites[ctx->player.anim_type];
-		x = (int)ctx->player.x;
-		y = (int)ctx->player.y;
-		frame = ctx->anims[ANIM_PLAYER].frame;
+	if (ctx->player.state != PLAYER_STATE_INACTIVE) {
+		if (ctx->player.state != PLAYER_STATE_FLICKER || flicker_show) {
+			spr = data_player_anim_sprites[ctx->player.anim_type];
+			x = (int)ctx->player.x;
+			y = (int)ctx->player.y;
+			frame = ctx->anims[ANIM_PLAYER].frame;
 
-		draw_sprite(spr, x, y, frame);
+			draw_sprite(spr, x, y, frame);
+		}
 	}
 
 	//Deep hole and passageway foreground sprites (from level columns)
@@ -1004,7 +1012,7 @@ static void draw_menu()
 			if (!ctx->level_selected) {
 				draw_menu_item(&ctx->items[i], false);
 			}
-		} else if (ctx->selected_visible) {
+		} else if (!ctx->level_selected || !flicker_show) {
 			draw_menu_item(&ctx->items[i], ctx->use_cursor);
 		}
 	}

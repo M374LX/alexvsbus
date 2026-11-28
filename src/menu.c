@@ -108,7 +108,6 @@ MenuCtx* menu_init(DisplayParams* dp, Config* cfg)
 	ctx.selected_level_num  = 0;
 
 	ctx.level_selected   = false;
-	ctx.selected_visible = true;
 
 	ctx.use_cursor  = !config->touch_enabled;
 	ctx.show_logo   = false;
@@ -277,15 +276,8 @@ void menu_update(float dt)
 {
 	bool selection_changed;
 
-	//Nothing to do if no menu is open
-	if (!menu_is_open()) return;
-
-	if (ctx.level_selected) {
-		//Flash selected item
-		ctx.selected_visible = !ctx.selected_visible;
-
-		return;
-	}
+	//Nothing to do if no menu is open or a level has been selected
+	if (!menu_is_open() || ctx.level_selected) return;
 
 	update_audio_icon();
 	update_values();

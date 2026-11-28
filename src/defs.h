@@ -761,7 +761,6 @@ typedef struct {
 
 typedef struct {
 	int state; //PLAYER_STATE_* constants
-	bool visible;
 	bool on_floor;
 	bool fell; //Fell into a deep hole
 	int height;

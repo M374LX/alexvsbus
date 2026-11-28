@@ -461,7 +461,6 @@ static void show_player_in_bus()
 	cutscene_player->sprite = SPR_NULL;
 
 	ctx.player.state = PLAYER_STATE_INACTIVE;
-	ctx.player.visible = false;
 	ctx.bus.front_character = BUS_FRONT_CHAR_PLAYER;
 }
 
@@ -1317,8 +1316,6 @@ static void do_player_state_specifics()
 		//Prevent jump if the button is held until the flicker finishes
 		jump_timeout = 0;
 
-		pl->visible = !pl->visible;
-
 		pl->flicker_delay -= delta_time;
 		if (pl->flicker_delay <= 0) {
 			pl->state = PLAYER_STATE_NORMAL;
@@ -1392,7 +1389,6 @@ static void handle_player_state_change()
 	pl->acc = 0;
 	pl->dec = 0;
 	pl->height = PLAYER_HEIGHT_NORMAL;
-	pl->visible = true;
 
 	switch (pl->state) {
 		case PLAYER_STATE_NORMAL:
@@ -1436,13 +1432,10 @@ static void handle_player_state_change()
 			break;
 
 		case PLAYER_STATE_INACTIVE:
-			pl->x = -1;
-			pl->y = -1;
 			pl->xvel = 0;
 			pl->yvel = 0;
 			pl->acc = 0;
 			pl->grav = 0;
-			pl->visible = false;
 			break;
 	}
 }
@@ -2089,7 +2082,7 @@ static void update_sequence()
 				//Bird dung hits the player character
 				dung->sprite = SPR_NULL;
 				dung->yvel = 0;
-				pl->visible = false;
+				pl->state = PLAYER_STATE_INACTIVE;
 				cutscene_player->sprite = SPR_PLAYER_CLEAN_DUNG;
 				cutscene_player->x = pl->x;
 				cutscene_player->y = pl->y;
@@ -2112,7 +2105,7 @@ static void update_sequence()
 
 		case 93:
 			//Player character finishes cleaning the dung
-			pl->visible = true;
+			pl->state = PLAYER_STATE_NORMAL;
 			cutscene_player->sprite = SPR_NULL;
 			ctx.sequence_delay = 0.2f;
 			ctx.sequence_step++;
@@ -2170,7 +2163,7 @@ static void update_sequence()
 				//Player character starts running crazily
 				bus->acc = 0;
 				bus->xvel = 0;
-				pl->visible = false;
+				pl->state = PLAYER_STATE_INACTIVE;
 				cutscene_player->sprite = SPR_PLAYER_RUN;
 				cutscene_player->x = pl->x;
 				cutscene_player->y = pl->y;
@@ -2218,7 +2211,6 @@ static void update_sequence()
 		//----------------------------------------------------------------------
 		case 110: //SEQ_ENDING
 			//Ending sequence, with a traffic jam and a flagman
-			pl->visible = false;
 			pl->state = PLAYER_STATE_INACTIVE;
 
 			cam->x = 672;

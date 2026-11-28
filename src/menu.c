@@ -888,7 +888,6 @@ static void open(int menu_type)
 	int sel = 0;
 
 	ctx.level_selected = false;
-	ctx.selected_visible = true;
 
 	ctx.stack[ctx.stack_size].type = menu_type;
 	ctx.stack_size++;

@@ -727,8 +727,6 @@ typedef struct {
 	int selected_level_num;
 
 	bool level_selected;
-	bool selected_visible;
-
 	bool use_cursor;
 	bool show_logo;
 	bool green_bg;

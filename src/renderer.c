@@ -64,8 +64,8 @@ int menu_item_y(MenuItem* item);
 //From data.c
 extern const int data_sprites[];
 extern const int data_player_anim_sprites[];
-extern const int data_obj_sprites[];
 extern const int data_parked_vehicle_sprites[];
+extern const int data_cutscene_object_sprites[];
 extern const int data_level_column_blocks[];
 
 //------------------------------------------------------------------------------
@@ -477,9 +477,9 @@ static void draw_play()
 			}
 		}
 
-		//Bus route sign
+		//Bus route sign contents
 		frame = ctx->bus.route_sign;
-		draw_sprite(SPR_BUS_ROUTE, x + 308, y + 48, frame);
+		draw_sprite(SPR_BUS_ROUTE, x + 308, y + 56, frame);
 
 		//Bus wheels
 		frame = ctx->anims[ANIM_BUS_WHEELS].frame;
@@ -676,9 +676,9 @@ static void draw_play()
 	for (i = 0; i < MAX_CUTSCENE_OBJECTS; i++) {
 		CutsceneObject* cobj = &ctx->cutscene_objects[i];
 
-		if (cobj->sprite == SPR_NULL) continue;
+		if (cobj->type == COBJ_NONE) continue;
 
-		spr = cobj->sprite;
+		spr = data_cutscene_object_sprites[cobj->type];
 		x = (int)cobj->x;
 		y = (int)cobj->y;
 		frame = ctx->anims[ANIM_CUTSCENE_OBJECTS + i].frame;
@@ -690,7 +690,7 @@ static void draw_play()
 		x = (int)ctx->cutscene_objects[0].x + 4;
 		y = 160;
 
-		if (ctx->cutscene_objects[0].sprite == SPR_PLAYER_RUN) {
+		if (ctx->cutscene_objects[0].type == COBJ_PLAYER_RUN) {
 			x += 8;
 		}
 

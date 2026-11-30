@@ -595,6 +595,21 @@ enum {
 	NUM_ANIMS = 28
 };
 
+//Cutscene object types
+enum {
+	COBJ_NONE = 0,
+	COBJ_PLAYER_STAND = 1,
+	COBJ_PLAYER_WALK = 2,
+	COBJ_PLAYER_RUN = 3,
+	COBJ_PLAYER_CLEAN_DUNG = 4,
+	COBJ_BEARDED_MAN_STAND = 5,
+	COBJ_BEARDED_MAN_WALK = 6,
+	COBJ_BEARDED_MAN_JUMP = 7,
+	COBJ_BIRD = 8,
+	COBJ_DUNG = 9,
+	COBJ_FLAGMAN = 10,
+};
+
 //Sequence types
 enum {
 	SEQ_NORMAL_PLAY_START = 0,
@@ -860,7 +875,7 @@ typedef struct {
 } Spring;
 
 typedef struct {
-	int sprite;
+	int type;
 	float x, y;
 	float xvel, yvel;
 	float acc;

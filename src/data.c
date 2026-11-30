@@ -252,6 +252,21 @@ const int data_parked_vehicle_sprites[] = {
 	[PARKED_TRUCK]      = SPR_TRUCK,
 };
 
+//Sprite corresponding to each cutscene object type
+const int data_cutscene_object_sprites[] = {
+	[COBJ_NONE]              = SPR_NULL,
+	[COBJ_PLAYER_STAND]      = SPR_PLAYER_STAND,
+	[COBJ_PLAYER_WALK]       = SPR_PLAYER_WALK,
+	[COBJ_PLAYER_RUN]        = SPR_PLAYER_RUN,
+	[COBJ_PLAYER_CLEAN_DUNG] = SPR_PLAYER_CLEAN_DUNG,
+	[COBJ_BEARDED_MAN_STAND] = SPR_BEARDED_MAN_STAND,
+	[COBJ_BEARDED_MAN_WALK]  = SPR_BEARDED_MAN_WALK,
+	[COBJ_BEARDED_MAN_JUMP]  = SPR_BEARDED_MAN_JUMP,
+	[COBJ_BIRD]              = SPR_BIRD,
+	[COBJ_DUNG]              = SPR_DUNG,
+	[COBJ_FLAGMAN]           = SPR_FLAGMAN,
+};
+
 //Gush movement patterns
 //
 //For each pair of values, the first value is the vertical velocity (yvel)

@@ -207,7 +207,7 @@ void play_clear()
 	}
 
 	for (i = 0; i < MAX_CUTSCENE_OBJECTS; i++) {
-		ctx.cutscene_objects[i].sprite = SPR_NULL;
+		ctx.cutscene_objects[i].type = COBJ_NONE;
 		ctx.cutscene_objects[i].x = 0;
 		ctx.cutscene_objects[i].y = 0;
 		ctx.cutscene_objects[i].xvel = 0;
@@ -428,7 +428,7 @@ static void move_bus_to_end()
 	float x = (ctx.level_size_pixels - 456);
 
 	//Nothing to do if the bus is already at the end
-	if (ctx.bus.x >= x) return;
+	if (x <= ctx.bus.x) return;
 
 	ctx.bus.x = x;
 	ctx.bus.acc = 0;
@@ -444,13 +444,12 @@ static void move_bus_to_end()
 	ctx.anims[ANIM_BUS_DOOR_FRONT].frame = 3;
 	ctx.anims[ANIM_BUS_DOOR_FRONT].reverse = true;
 
-	//Set route sign
+	//Set the bus route sign to the one corresponding to the next level
+	ctx.bus.route_sign++;
+
+	//If it is the last level, use the finish (checkered flag) sign
 	if (ctx.last_level) {
-		//Finish (checkered flag) sign
 		ctx.bus.route_sign = 0;
-	} else {
-		//Sign corresponding to the next level
-		ctx.bus.route_sign++;
 	}
 }
 
@@ -458,8 +457,7 @@ static void show_player_in_bus()
 {
 	CutsceneObject* cutscene_player = &ctx.cutscene_objects[0];
 
-	cutscene_player->sprite = SPR_NULL;
-
+	cutscene_player->type = COBJ_NONE;
 	ctx.player.state = PLAYER_STATE_INACTIVE;
 	ctx.bus.front_character = BUS_FRONT_CHAR_PLAYER;
 }
@@ -672,7 +670,7 @@ static void move_objects()
 		CutsceneObject* cobj = &ctx.cutscene_objects[i];
 
 		//Skip inexistent cutscene objects
-		if (cobj->sprite == SPR_NULL) continue;
+		if (cobj->type == COBJ_NONE) continue;
 
 		cobj->xvel += cobj->acc * delta_time;
 		cobj->yvel += cobj->grav * delta_time;
@@ -1838,7 +1836,7 @@ static void update_sequence()
 			} else if (ctx.goal_scene == 4) {
 				if (pl->x >= bus->x + 120) {
 					//A bird appears
-					bird->sprite = SPR_BIRD;
+					bird->type = COBJ_BIRD;
 					bird->x = level_size_pixels - 584;
 					bird->y = 120;
 					bird->xvel = 300;
@@ -1946,7 +1944,7 @@ static void update_sequence()
 		case 74:
 			//Bearded man comes from the right side of the screen
 			bus->front_character = BUS_FRONT_CHAR_NONE;
-			bearded_man->sprite = SPR_BEARDED_MAN_WALK;
+			bearded_man->type = COBJ_BEARDED_MAN_WALK;
 			bearded_man->x = ctx.level_size_pixels;
 			bearded_man->y = 203;
 			bearded_man->xvel = -150;
@@ -1971,7 +1969,7 @@ static void update_sequence()
 		case 76:
 			if (bearded_man->xvel >= 0 || bearded_man->x <= bus->x + 337) {
 				//Bearded man stops and bus front door opens
-				bearded_man->sprite = SPR_BEARDED_MAN_STAND;
+				bearded_man->type = COBJ_BEARDED_MAN_STAND;
 				bearded_man->x = bus->x + 337;
 				bearded_man->xvel = 0;
 				bearded_man->acc = 0;
@@ -1986,7 +1984,7 @@ static void update_sequence()
 
 		case 77:
 			//Bearded man jumps into the bus
-			bearded_man->sprite = SPR_BEARDED_MAN_JUMP;
+			bearded_man->type = COBJ_BEARDED_MAN_JUMP;
 			bearded_man->yvel = -156;
 			bearded_man->grav = 234;
 			ctx.sequence_step++;
@@ -1994,7 +1992,7 @@ static void update_sequence()
 
 		case 78:
 			if (bearded_man->y >= BUS_Y + 35 && bearded_man->yvel > 0) {
-				bearded_man->sprite = SPR_NULL;
+				bearded_man->type = COBJ_NONE;
 				bus->front_character = BUS_FRONT_CHAR_BEARDED_MAN;
 				ctx.sequence_delay = 0.2f;
 				ctx.sequence_step++;
@@ -2069,7 +2067,7 @@ static void update_sequence()
 			}
 			if (bird->x >= bus->x + 354) {
 				//Bird dung appears
-				dung->sprite = SPR_DUNG;
+				dung->type = COBJ_DUNG;
 				dung->x = bus->x + 354;
 				dung->y = bird->y;
 				dung->yvel = 252;
@@ -2080,10 +2078,10 @@ static void update_sequence()
 		case 91:
 			if (dung->y >= pl->y + 12) {
 				//Bird dung hits the player character
-				dung->sprite = SPR_NULL;
+				dung->type = COBJ_NONE;
 				dung->yvel = 0;
 				pl->state = PLAYER_STATE_INACTIVE;
-				cutscene_player->sprite = SPR_PLAYER_CLEAN_DUNG;
+				cutscene_player->type = COBJ_PLAYER_CLEAN_DUNG;
 				cutscene_player->x = pl->x;
 				cutscene_player->y = pl->y;
 				ctx.sequence_delay = 0.2f;
@@ -2106,7 +2104,7 @@ static void update_sequence()
 		case 93:
 			//Player character finishes cleaning the dung
 			pl->state = PLAYER_STATE_NORMAL;
-			cutscene_player->sprite = SPR_NULL;
+			cutscene_player->type = COBJ_NONE;
 			ctx.sequence_delay = 0.2f;
 			ctx.sequence_step++;
 			break;
@@ -2164,7 +2162,7 @@ static void update_sequence()
 				bus->acc = 0;
 				bus->xvel = 0;
 				pl->state = PLAYER_STATE_INACTIVE;
-				cutscene_player->sprite = SPR_PLAYER_RUN;
+				cutscene_player->type = COBJ_PLAYER_RUN;
 				cutscene_player->x = pl->x;
 				cutscene_player->y = pl->y;
 				cutscene_player->xvel = 126;
@@ -2219,7 +2217,7 @@ static void update_sequence()
 			bus->xvel = 0;
 			bus->route_sign = 0; //Finish (checkered flag) sign
 
-			flagman->sprite = SPR_FLAGMAN;
+			flagman->type = COBJ_FLAGMAN;
 			flagman->x = 992;
 			flagman->y = 180;
 			flagman_anim->running = false;
@@ -2268,7 +2266,7 @@ static void update_sequence()
 		case 114:
 			//Player character appears from the left side of the screen and
 			//is running crazily
-			cutscene_player->sprite = SPR_PLAYER_RUN;
+			cutscene_player->type = COBJ_PLAYER_RUN;
 			cutscene_player->x = 744;
 			cutscene_player->y = 204;
 			cutscene_player->xvel = 210;
@@ -2297,17 +2295,17 @@ static void update_sequence()
 
 		case 116:
 			if (cutscene_player->xvel <= 180) {
-				if (cutscene_player->sprite == SPR_PLAYER_RUN) {
-					cutscene_player->sprite = SPR_PLAYER_WALK;
+				if (cutscene_player->type == COBJ_PLAYER_RUN) {
+					cutscene_player->type = COBJ_PLAYER_WALK;
 					cutscene_player->x += 8;
 				}
 			}
 			if (cutscene_player->xvel <= 0 || cutscene_player->x >= 1216) {
 				//Player character stops
+				cutscene_player->type = COBJ_PLAYER_STAND;
 				cutscene_player->x = 1216;
 				cutscene_player->xvel = 0;
 				cutscene_player->acc = 0;
-				cutscene_player->sprite = SPR_PLAYER_STAND;
 				cutscene_player_anim->running = false;
 				cutscene_player_anim->frame = 0;
 				ctx.sequence_delay = 1;

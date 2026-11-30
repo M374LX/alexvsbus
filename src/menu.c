@@ -254,6 +254,8 @@ void menu_handle_keys(int input_held, int input_hit)
 
 		if (type == MENU_MAIN) {
 			open(MENU_QUIT);
+		} else if (type == MENU_PAUSE) {
+			ctx.action = MENUACT_RESUME;
 		} else if (type == MENU_TRYAGAIN_TIMEUP) {
 			//Do nothing
 		} else {

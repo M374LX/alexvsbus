@@ -1043,7 +1043,6 @@ static void menu_value_to_string(MenuItem* item, char* str, int* len)
 
 			*len = 2;
 		}
-
 	} else if (type == VALUE_AUTO_MANUAL) {
 		if (value == 0) { //Manual
 			str[0] = 'M';

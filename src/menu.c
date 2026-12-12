@@ -85,8 +85,8 @@ static void set_item(int item, int width, int height,
 		int target_up, int target_down, int target_left, int target_right,
 		int icon_sprite);
 static void set_item_value(int item, int type, int value);
-static void text_set(const char* text);
-static void text_append(const char* text);
+static void set_text(const char* text);
+static void append_text(const char* text);
 static const char* url(const char* str);
 //------------------------------------------------------------------------------
 
@@ -340,8 +340,8 @@ void menu_show_error(const char* msg)
 
 	//Move the text downwards by two lines because the word "ERROR" is drawn
 	//separately by renderer.c on the first line
-	text_set("\n\n");
-	text_append(msg);
+	set_text("\n\n");
+	append_text(msg);
 
 	ctx.text_offset_x = 0;
 	ctx.text_offset_y = -3;
@@ -380,7 +380,7 @@ void menu_adapt_to_screen_size()
 	//Set the text
 	if (vscreen_width <= 256) {
 		if (menu_type == MENU_ABOUT) {
-			text_set(
+			set_text(
 				"\x1B" "Alex vs Bus: The Race\n"
 				"\x7F" " 2021-2025 M374LX\n" //0x7F = copyright symbol
 				"\n"
@@ -392,7 +392,7 @@ void menu_adapt_to_screen_size()
 				" while the assets are under\n"
 				" CC BY-SA 4.0.");
 		} else if (menu_type == MENU_CREDITS) {
-			text_set(
+			set_text(
 				"\x1B" "M374LX\n"
 				" Game design, programming,\n"
 				" music, SFX, graphics\n"
@@ -411,7 +411,7 @@ void menu_adapt_to_screen_size()
 		}
 	} else {
 		if (menu_type == MENU_ABOUT) {
-			text_set(
+			set_text(
 				"\x1B" "Alex vs Bus: The Race\n"
 				"\x7F" " 2021-2025 M374LX\n" //0x7F = copyright symbol
 				"\n"
@@ -419,20 +419,20 @@ void menu_adapt_to_screen_size()
 				" " RELEASE "\n"
 				"\n"
 				"\x1B" "Repository\n ");
-			text_append(url(REPOSITORY));
-			text_append(
+			append_text(url(REPOSITORY));
+			append_text(
 				"\n\n"
 				"\x1B" "Licenses\n"
 				" The code is under GNU GPLv3, while\n"
 				" the assets are under CC BY-SA 4.0.\n"
 				"\n ");
-			text_append(url("https://www.gnu.org/licenses/gpl-3.0.en.html"));
-			text_append("\n ");
-			text_append(url("https://creativecommons.org/licenses/by-sa/4.0"));
+			append_text(url("https://www.gnu.org/licenses/gpl-3.0.en.html"));
+			append_text("\n ");
+			append_text(url("https://creativecommons.org/licenses/by-sa/4.0"));
 		} else if (menu_type == MENU_CREDITS) {
-			text_set("\x1B" "M374LX" "\x1B" " (");
-			text_append(url("https://m374lx.users.sourceforge.net"));
-			text_append(
+			set_text("\x1B" "M374LX" "\x1B" " (");
+			append_text(url("https://m374lx.users.sourceforge.net"));
+			append_text(
 				")\n"
 				" Game design, programming,\n"
 				" music, SFX, graphics\n"
@@ -444,14 +444,14 @@ void menu_adapt_to_screen_size()
 				" Testing\n"
 				"\n"
 				"\x1B" "Codeman38" "\x1B" " (");
-			text_append(url("https://www.zone38.net"));
-			text_append(
+			append_text(url("https://www.zone38.net"));
+			append_text(
 				")\n"
 				" \"Press Start 2P\" font\n"
 				"\n"
 				"\x1B" "YoWorks" "\x1B" " (");
-			text_append(url("https://www.yoworks.com"));
-			text_append(
+			append_text(url("https://www.yoworks.com"));
+			append_text(
 				")\n"
 				" \"Telegrama\" font");
 		}
@@ -1030,7 +1030,7 @@ static void load_menu(int menu_type)
 	switch (menu_type) {
 		case MENU_TRYAGAIN_PAUSE:
 		case MENU_TRYAGAIN_TIMEUP:
-			text_set("TRY AGAIN?");
+			set_text("TRY AGAIN?");
 			ctx.text_offset_x = 0;
 			ctx.text_offset_y = -4;
 			ctx.text_width   = 10;
@@ -1039,7 +1039,7 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_QUIT:
-			text_set("QUIT?");
+			set_text("QUIT?");
 			ctx.text_offset_x = 0;
 			ctx.text_offset_y = -4;
 			ctx.text_width   = 10;
@@ -1431,15 +1431,15 @@ static void set_item_value(int item, int type, int value)
 	ctx.items[item].value = value;
 }
 
-static void text_set(const char* text)
+static void set_text(const char* text)
 {
 	ctx.text[0] = '\0';
 	ctx.text_length = 0;
 
-	text_append(text);
+	append_text(text);
 }
 
-static void text_append(const char* text)
+static void append_text(const char* text)
 {
 	int len = ctx.text_length;
 	int i = 0;

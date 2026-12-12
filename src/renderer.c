@@ -96,6 +96,7 @@ static void draw_play();
 static void draw_hud();
 static void draw_final_score();
 static void draw_menu();
+static void menu_value_to_string(MenuItem* item, char* str, int* len);
 static void draw_menu_item(MenuItem* item, bool selected);
 static void draw_menu_border(int x, int y, int width, int height,
 		bool selected, bool disabled);
@@ -1018,6 +1019,59 @@ static void draw_menu()
 	}
 }
 
+static void menu_value_to_string(MenuItem* item, char* str, int* len)
+{
+	int type = item->value_type;
+	int value = item->value;
+
+	if (type == VALUE_INT1 || type == VALUE_INT3) {
+		int num_digits = (type == VALUE_INT1) ? 1 : 3;
+		int i;
+
+		//Convert digits to ASCII string
+		for (i = num_digits - 1; i >= 0; i--) {
+			str[i] = (value % 10) + '0';
+			value /= 10;
+		}
+
+		*len = num_digits;
+	} else if (type == VALUE_ON_OFF) {
+		if (value == 0) { //Off
+			str[0] = 'O';
+			str[1] = 'F';
+			str[2] = 'F';
+
+			*len = 3;
+		} else { //On
+			str[0] = 'O';
+			str[1] = 'N';
+
+			*len = 2;
+		}
+
+	} else if (type == VALUE_AUTO_MANUAL) {
+		if (value == 0) { //Manual
+			str[0] = 'M';
+			str[1] = 'A';
+			str[2] = 'N';
+			str[3] = 'U';
+			str[4] = 'A';
+			str[5] = 'L';
+
+			*len = 6;
+		} else { //Auto
+			str[0] = 'A';
+			str[1] = 'U';
+			str[2] = 'T';
+			str[3] = 'O';
+
+			*len = 4;
+		}
+	}
+
+	str[*len] = '\0';
+}
+
 static void draw_menu_item(MenuItem* item, bool selected)
 {
 	int x, y;
@@ -1049,10 +1103,17 @@ static void draw_menu_item(MenuItem* item, bool selected)
 	}
 
 	//Draw item value
-	if (item->value[0] != '\0') {
-		int xoffs = ((w - 1) * TILE_SIZE) - (strlen(item->value) * TILE_SIZE);
-		int yoffs = TILE_SIZE * (item->height / 2);
+	if (item->value_type != VALUE_NONE) {
+		char value[16];
+		int len = 0;
+		int xoffs;
+		int yoffs;
 		int color;
+
+		menu_value_to_string(item, value, &len);
+
+		xoffs = ((w - 1) * TILE_SIZE) - (len * TILE_SIZE);
+		yoffs = TILE_SIZE * (item->height / 2);
 
 		if (item->disabled) {
 			color = TXTCOL_GRAY;
@@ -1062,7 +1123,7 @@ static void draw_menu_item(MenuItem* item, bool selected)
 			color = TXTCOL_WHITE;
 		}
 
-		draw_text(item->value, color, x + xoffs, y + yoffs);
+		draw_text(value, color, x + xoffs, y + yoffs);
 	}
 
 	//Draw item icon

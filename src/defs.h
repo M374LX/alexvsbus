@@ -390,6 +390,15 @@ enum {
 	MENU_ERROR = 17,
 };
 
+//Menu item value types
+enum {
+	VALUE_NONE = 0,
+	VALUE_INT1 = 1,        //Integer (1 digit)
+	VALUE_INT3 = 2,        //Integer (3 digits)
+	VALUE_ON_OFF = 3,      //(0 = off; 1 = on)
+	VALUE_AUTO_MANUAL = 4, //(0 = manual; 1 = auto)
+};
+
 //Menu action types
 enum {
 	MENUACT_NONE = 0,
@@ -710,7 +719,8 @@ typedef struct {
 	int offset_x, offset_y;
 	int width, height;
 	char* caption;
-	char value[16];
+	int value_type; //VALUE_* constants
+	int value;
 	int icon_sprite;
 	int targets[4]; //One target for each of the four directions
 	bool disabled;
@@ -732,6 +742,7 @@ typedef struct {
 	MenuItem items[MENU_MAX_ITEMS];
 
 	char text[512];
+	int text_length;
 	int text_offset_x; //Offset from center of screen in 8x8 tiles
 	int text_offset_y;
 	int text_width; //Width and height in 8x8 tiles

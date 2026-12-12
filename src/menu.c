@@ -30,8 +30,7 @@
 
 #include "defs.h"
 
-#include <stdio.h>
-#include <string.h>
+#include <stdbool.h>
 
 //------------------------------------------------------------------------------
 
@@ -85,8 +84,10 @@ static void position_items_center(int first_item, int last_item, bool vertical,
 static void set_item(int item, int width, int height,
 		int target_up, int target_down, int target_left, int target_right,
 		int icon_sprite);
+static void set_item_value(int item, int type, int value);
+static void text_set(const char* text);
+static void text_append(const char* text);
 static const char* url(const char* str);
-
 //------------------------------------------------------------------------------
 
 MenuCtx* menu_init(DisplayParams* dp, Config* cfg)
@@ -102,6 +103,7 @@ MenuCtx* menu_init(DisplayParams* dp, Config* cfg)
 	ctx.num_items = 0;
 
 	ctx.text[0] = '\0';
+	ctx.text_length = 0;
 	ctx.text_border = false;
 
 	ctx.selected_difficulty = 0;
@@ -338,8 +340,8 @@ void menu_show_error(const char* msg)
 
 	//Move the text downwards by two lines because the word "ERROR" is drawn
 	//separately by renderer.c on the first line
-	strcpy(ctx.text, "\n\n");
-	strcat(ctx.text, msg);
+	text_set("\n\n");
+	text_append(msg);
 
 	ctx.text_offset_x = 0;
 	ctx.text_offset_y = -3;
@@ -378,8 +380,7 @@ void menu_adapt_to_screen_size()
 	//Set the text
 	if (vscreen_width <= 256) {
 		if (menu_type == MENU_ABOUT) {
-			ctx.text[0] = '\0';
-			strcat(ctx.text,
+			text_set(
 				"\x1B" "Alex vs Bus: The Race\n"
 				"\x7F" " 2021-2025 M374LX\n" //0x7F = copyright symbol
 				"\n"
@@ -391,8 +392,7 @@ void menu_adapt_to_screen_size()
 				" while the assets are under\n"
 				" CC BY-SA 4.0.");
 		} else if (menu_type == MENU_CREDITS) {
-			ctx.text[0] = '\0';
-			strcat(ctx.text,
+			text_set(
 				"\x1B" "M374LX\n"
 				" Game design, programming,\n"
 				" music, SFX, graphics\n"
@@ -411,8 +411,7 @@ void menu_adapt_to_screen_size()
 		}
 	} else {
 		if (menu_type == MENU_ABOUT) {
-			ctx.text[0] = '\0';
-			strcat(ctx.text,
+			text_set(
 				"\x1B" "Alex vs Bus: The Race\n"
 				"\x7F" " 2021-2025 M374LX\n" //0x7F = copyright symbol
 				"\n"
@@ -420,22 +419,20 @@ void menu_adapt_to_screen_size()
 				" " RELEASE "\n"
 				"\n"
 				"\x1B" "Repository\n ");
-			strcat(ctx.text, url(REPOSITORY));
-			strcat(ctx.text,
+			text_append(url(REPOSITORY));
+			text_append(
 				"\n\n"
 				"\x1B" "Licenses\n"
 				" The code is under GNU GPLv3, while\n"
 				" the assets are under CC BY-SA 4.0.\n"
 				"\n ");
-			strcat(ctx.text, url("https://www.gnu.org/licenses/gpl-3.0.en.html"));
-			strcat(ctx.text, "\n ");
-			strcat(ctx.text, url("https://creativecommons.org/licenses/by-sa/4.0"));
+			text_append(url("https://www.gnu.org/licenses/gpl-3.0.en.html"));
+			text_append("\n ");
+			text_append(url("https://creativecommons.org/licenses/by-sa/4.0"));
 		} else if (menu_type == MENU_CREDITS) {
-			ctx.text[0] = '\0';
-			strcat(ctx.text,
-				"\x1B" "M374LX" "\x1B" " (");
-			strcat(ctx.text, url("https://m374lx.users.sourceforge.net"));
-			strcat(ctx.text,
+			text_set("\x1B" "M374LX" "\x1B" " (");
+			text_append(url("https://m374lx.users.sourceforge.net"));
+			text_append(
 				")\n"
 				" Game design, programming,\n"
 				" music, SFX, graphics\n"
@@ -447,14 +444,14 @@ void menu_adapt_to_screen_size()
 				" Testing\n"
 				"\n"
 				"\x1B" "Codeman38" "\x1B" " (");
-			strcat(ctx.text, url("https://www.zone38.net"));
-			strcat(ctx.text,
+			text_append(url("https://www.zone38.net"));
+			text_append(
 				")\n"
 				" \"Press Start 2P\" font\n"
 				"\n"
 				"\x1B" "YoWorks" "\x1B" " (");
-			strcat(ctx.text, url("https://www.yoworks.com"));
-			strcat(ctx.text,
+			text_append(url("https://www.yoworks.com"));
+			text_append(
 				")\n"
 				" \"Telegrama\" font");
 		}
@@ -538,25 +535,25 @@ static void update_values()
 	int menu_type = ctx.stack[ctx.stack_size - 1].type;
 
 	if (menu_type == MENU_SETTINGS) {
-		strcpy(ctx.items[2].value, (config->touch_buttons_enabled) ? "ON" : "OFF");
+		set_item_value(2, VALUE_ON_OFF, config->touch_buttons_enabled);
 	} else if (menu_type == MENU_DISPLAY_SETTINGS) {
-		strcpy(ctx.items[0].value, (config->fullscreen) ? "ON" : "OFF");
-		strcpy(ctx.items[3].value, (config->scanlines_enabled) ? "ON" : "OFF");
-		sprintf(ctx.items[1].value, "%d", config->window_scale);
+		set_item_value(0, VALUE_ON_OFF, config->fullscreen);
+		set_item_value(1, VALUE_INT1, config->window_scale);
+		set_item_value(3, VALUE_ON_OFF, config->scanlines_enabled);
 	} else if (menu_type == MENU_VSCREEN_SIZE) {
 		if (config->vscreen_auto_size) {
-			strcpy(ctx.items[0].value, "AUTO");
-			sprintf(ctx.items[1].value, "%d", display_params->vscreen_width);
-			sprintf(ctx.items[2].value, "%d", display_params->vscreen_height);
+			set_item_value(0, VALUE_AUTO_MANUAL, 1);
+			set_item_value(1, VALUE_INT3, display_params->vscreen_width);
+			set_item_value(2, VALUE_INT3, display_params->vscreen_height);
 		} else {
-			strcpy(ctx.items[0].value, "MANUAL");
-			sprintf(ctx.items[1].value, "%d", config->vscreen_width);
-			sprintf(ctx.items[2].value, "%d", config->vscreen_height);
+			set_item_value(0, VALUE_AUTO_MANUAL, 0);
+			set_item_value(1, VALUE_INT3, config->vscreen_width);
+			set_item_value(2, VALUE_INT3, config->vscreen_height);
 		}
 	} else if (menu_type == MENU_AUDIO_SETTINGS) {
-		strcpy(ctx.items[0].value, (config->audio_enabled) ? "ON" : "OFF");
-		strcpy(ctx.items[1].value, (config->music_enabled) ? "ON" : "OFF");
-		strcpy(ctx.items[2].value, (config->sfx_enabled) ? "ON" : "OFF");
+		set_item_value(0, VALUE_ON_OFF, config->audio_enabled);
+		set_item_value(1, VALUE_ON_OFF, config->music_enabled);
+		set_item_value(2, VALUE_ON_OFF, config->sfx_enabled);
 	}
 }
 
@@ -1033,7 +1030,7 @@ static void load_menu(int menu_type)
 	switch (menu_type) {
 		case MENU_TRYAGAIN_PAUSE:
 		case MENU_TRYAGAIN_TIMEUP:
-			strcpy(ctx.text, "TRY AGAIN?");
+			text_set("TRY AGAIN?");
 			ctx.text_offset_x = 0;
 			ctx.text_offset_y = -4;
 			ctx.text_width   = 10;
@@ -1042,7 +1039,7 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_QUIT:
-			strcpy(ctx.text, "QUIT?");
+			text_set("QUIT?");
 			ctx.text_offset_x = 0;
 			ctx.text_offset_y = -4;
 			ctx.text_width   = 10;
@@ -1059,7 +1056,8 @@ static void load_menu(int menu_type)
 		it->offset_x = 0;
 		it->offset_y = 0;
 		it->caption = "";
-		it->value[0] = '\0';
+		it->value_type = VALUE_NONE;
+		it->value = 0;
 		it->icon_sprite = SPR_NULL;
 		it->disabled = false;
 		it->hidden = false;
@@ -1425,6 +1423,36 @@ static void set_item(int item, int width, int height,
 	it->targets[MENUDIR_LEFT] = target_left;
 	it->targets[MENUDIR_RIGHT] = target_right;
 	it->icon_sprite = icon_sprite;
+}
+
+static void set_item_value(int item, int type, int value)
+{
+	ctx.items[item].value_type = type;
+	ctx.items[item].value = value;
+}
+
+static void text_set(const char* text)
+{
+	ctx.text[0] = '\0';
+	ctx.text_length = 0;
+
+	text_append(text);
+}
+
+static void text_append(const char* text)
+{
+	int len = ctx.text_length;
+	int i = 0;
+
+	while (text[i] != '\0') {
+		ctx.text[len] = text[i];
+
+		len++;
+		i++;
+	}
+
+	ctx.text[len] = '\0';
+	ctx.text_length = len;
 }
 
 //Just returns a pointer to the first character after the protocol (http:// or

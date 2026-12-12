@@ -33,8 +33,6 @@
 #include <raylib.h>
 #include <rlgl.h>
 #include <stdbool.h>
-#include <stdio.h>
-#include <string.h>
 
 //stb_image library configuration
 #define STBI_ONLY_PNG
@@ -152,9 +150,8 @@ bool renderer_init(DisplayParams* dp, Config* cfg, PlayCtx* pctx, MenuCtx* mctx)
 	return true;
 }
 
-bool renderer_load_gfx()
+bool renderer_load_gfx(const char* path)
 {
-	char filename[530];
 	int file_size = 0;
 	unsigned char* file_data;
 	void* img_data;
@@ -163,9 +160,7 @@ bool renderer_load_gfx()
 	int comp;
 	int format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8;
 
-	snprintf(filename, ARRAY_LENGTH(filename), "%sgfx.png", config->assets_dir);
-
-	file_data = LoadFileData(filename, &file_size);
+	file_data = LoadFileData(path, &file_size);
 	if (file_data == NULL) {
 		return false;
 	}
@@ -235,7 +230,7 @@ void renderer_draw(int screen_type, int input_state, int wipe_value)
 
 	if (save_failed) {
 		char* msg = "UNABLE TO SAVE GAME PROGRESS";
-		int len = strlen(msg);
+		int len = 28; //Length of the message above
 		int x = ((vscreen_width / TILE_SIZE) - len) / 2;
 
 		draw_text(msg, TXTCOL_WHITE, TILE_SIZE * x, TILE_SIZE * 3);
@@ -1405,13 +1400,12 @@ static void draw_digits(int value, int width, int x, int y)
 //The newline (\n) character also reverts to the initial color
 static void draw_text(const char* text, int color, int x, int y)
 {
-	int len = strlen(text);
 	int initial_color = color;
 	int dx = x;
 	int dy = y;
-	int i;
+	int i = 0;
 
-	for (i = 0; i < len; i++) {
+	while (text[i] != '\0') {
 		char c = text[i];
 
 		if (c == 0x1B) {
@@ -1424,6 +1418,8 @@ static void draw_text(const char* text, int color, int x, int y)
 			draw_char(c, color, dx, dy);
 			dx += 8;
 		}
+
+		i++;
 	}
 }
 

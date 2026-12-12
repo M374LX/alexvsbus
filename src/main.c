@@ -40,7 +40,7 @@
 
 //From renderer.c
 bool renderer_init(DisplayParams* dp, Config* cfg, PlayCtx* pctx, MenuCtx* mctx);
-bool renderer_load_gfx();
+bool renderer_load_gfx(const char* path);
 void renderer_draw(int screen_type, int input_state, int wipe_value);
 void renderer_show_save_error(bool show);
 void renderer_cleanup();
@@ -520,6 +520,8 @@ static void show_error(const char* err)
 
 static bool init()
 {
+	char gfx_path[530];
+
 #ifndef __ANDROID__
 	SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_HIDDEN);
 #else
@@ -557,7 +559,9 @@ static bool init()
 		return false;
 	}
 
-	if (!renderer_load_gfx()) {
+	snprintf(gfx_path, ARRAY_LENGTH(gfx_path), "%sgfx.png", config.assets_dir);
+
+	if (!renderer_load_gfx(gfx_path)) {
 		show_error("Failed to load graphics.");
 		return false;
 	}

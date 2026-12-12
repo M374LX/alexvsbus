@@ -105,7 +105,7 @@ static void draw_sprite_flip(int spr, int dx, int dy, int frame, bool hflip, boo
 static void draw_sprite(int spr, int dx, int dy, int frame);
 static void draw_sprite_stretch(int spr, int dx, int dy, int w, int h);
 static void draw_char(char c, int color, int x, int y);
-static void draw_digits(int value, int width, int x, int y);
+static void draw_digits(int value, int width, int color, int x, int y);
 static void draw_text(const char* text, int color, int x, int y);
 static void draw_touch_buttons(int input_state);
 static void draw_scanlines();
@@ -853,7 +853,7 @@ static void draw_hud()
 	draw_sprite_stretch(SPR_BG_BLACK, 0, 0, display_params->vscreen_width, h);
 
 	draw_text("SCORE", TXTCOL_WHITE, 0, 0);
-	draw_digits(play_ctx->score, 6, 0, 8);
+	draw_digits(play_ctx->score, 6, TXTCOL_WHITE, 0, 8);
 
 	x = (display_params->vscreen_width / 2) - (2 * TILE_SIZE);
 
@@ -861,7 +861,7 @@ static void draw_hud()
 	if (play_ctx->ending) {
 		draw_text("--", TXTCOL_WHITE, x + TILE_SIZE, 8);
 	} else {
-		draw_digits(play_ctx->time, 2, x + TILE_SIZE, 8);
+		draw_digits(play_ctx->time, 2, TXTCOL_WHITE, x + TILE_SIZE, 8);
 	}
 
 	//Touchscreen pause button
@@ -880,7 +880,7 @@ static void draw_final_score()
 	const char* msg = "";
 
 	draw_text("SCORE:", TXTCOL_WHITE, cx - 7 * TILE_SIZE, cy - TILE_SIZE);
-	draw_digits(play_ctx->score, 6, cx + 1 * TILE_SIZE, cy - TILE_SIZE);
+	draw_digits(play_ctx->score, 6, TXTCOL_WHITE, cx + 1 * TILE_SIZE, cy - TILE_SIZE);
 
 	switch (play_ctx->difficulty) {
 		case DIFFICULTY_NORMAL:
@@ -1014,65 +1014,22 @@ static void draw_menu()
 	}
 }
 
-static void menu_value_to_string(MenuItem* item, char* str, int* len)
-{
-	int type = item->value_type;
-	int value = item->value;
-
-	if (type == VALUE_INT1 || type == VALUE_INT3) {
-		int num_digits = (type == VALUE_INT1) ? 1 : 3;
-		int i;
-
-		//Convert digits to ASCII string
-		for (i = num_digits - 1; i >= 0; i--) {
-			str[i] = (value % 10) + '0';
-			value /= 10;
-		}
-
-		*len = num_digits;
-	} else if (type == VALUE_ON_OFF) {
-		if (value == 0) { //Off
-			str[0] = 'O';
-			str[1] = 'F';
-			str[2] = 'F';
-
-			*len = 3;
-		} else { //On
-			str[0] = 'O';
-			str[1] = 'N';
-
-			*len = 2;
-		}
-	} else if (type == VALUE_AUTO_MANUAL) {
-		if (value == 0) { //Manual
-			str[0] = 'M';
-			str[1] = 'A';
-			str[2] = 'N';
-			str[3] = 'U';
-			str[4] = 'A';
-			str[5] = 'L';
-
-			*len = 6;
-		} else { //Auto
-			str[0] = 'A';
-			str[1] = 'U';
-			str[2] = 'T';
-			str[3] = 'O';
-
-			*len = 4;
-		}
-	}
-
-	str[*len] = '\0';
-}
-
 static void draw_menu_item(MenuItem* item, bool selected)
 {
+	int color;
 	int x, y;
 	int w = item->width;
 	int h = item->height;
 
 	if (item->hidden) return;
+
+	if (item->disabled) {
+		color = TXTCOL_GRAY;
+	} else if (selected) {
+		color = TXTCOL_GREEN;
+	} else {
+		color = TXTCOL_WHITE;
+	}
 
 	x = menu_item_x(item);
 	y = menu_item_y(item);
@@ -1083,41 +1040,56 @@ static void draw_menu_item(MenuItem* item, bool selected)
 	if (item->caption[0] != '\0') {
 		int xoffs = TILE_SIZE;
 		int yoffs = TILE_SIZE * (item->height / 2);
-		int color;
-
-		if (item->disabled) {
-			color = TXTCOL_GRAY;
-		} else if (selected) {
-			color = TXTCOL_GREEN;
-		} else {
-			color = TXTCOL_WHITE;
-		}
 
 		draw_text(item->caption, color, x + xoffs, y + yoffs);
 	}
 
 	//Draw item value
 	if (item->value_type != VALUE_NONE) {
-		char value[16];
+		const char* value_str = "";
+		int value_type = item->value_type;
 		int len = 0;
 		int xoffs;
 		int yoffs;
-		int color;
 
-		menu_value_to_string(item, value, &len);
+		switch (value_type) {
+			case VALUE_INT1:
+				len = 1;
+				break;
+
+			case VALUE_INT3:
+				len = 3;
+				break;
+
+			case VALUE_ON_OFF:
+				if (item->value != 0) {
+					value_str = "ON";
+					len = 2;
+				} else {
+					value_str = "OFF";
+					len = 3;
+				}
+				break;
+
+			case VALUE_AUTO_MANUAL:
+				if (item->value != 0) {
+					value_str = "AUTO";
+					len = 4;
+				} else {
+					value_str = "MANUAL";
+					len = 6;
+				}
+				break;
+		}
 
 		xoffs = ((w - 1) * TILE_SIZE) - (len * TILE_SIZE);
 		yoffs = TILE_SIZE * (item->height / 2);
 
-		if (item->disabled) {
-			color = TXTCOL_GRAY;
-		} else if (selected) {
-			color = TXTCOL_GREEN;
+		if (value_type == VALUE_INT1 || value_type == VALUE_INT3) {
+			draw_digits(item->value, len, color, x + xoffs, y + yoffs);
 		} else {
-			color = TXTCOL_WHITE;
+			draw_text(value_str, color, x + xoffs, y + yoffs);
 		}
-
-		draw_text(value, color, x + xoffs, y + yoffs);
 	}
 
 	//Draw item icon
@@ -1356,7 +1328,7 @@ static void draw_char(char c, int color, int x, int y)
 	draw_gfx(src, dst, false, false, 255);
 }
 
-static void draw_digits(int value, int width, int x, int y)
+static void draw_digits(int value, int width, int color, int x, int y)
 {
 	char digits[12];
 	int num_digits = 0;
@@ -1385,7 +1357,7 @@ static void draw_digits(int value, int width, int x, int y)
 	}
 
 	for (i = num_digits - 1; i >= 0; i--) {
-		draw_char(digits[i] + '0', TXTCOL_WHITE, x, y);
+		draw_char(digits[i] + '0', color, x, y);
 		x += 8;
 	}
 }

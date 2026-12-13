@@ -117,6 +117,12 @@ extern const int data_screen_heights[];
 extern const int data_difficulty_num_levels[];
 extern unsigned char data_window_icon[];
 
+#ifdef PLATFORM_DESKTOP_SDL
+//Avoid the need to include SDL.h by defining a prototype to the only SDL
+//function we call directly when using raylib's SDL backend
+const char* SDL_GetCurrentVideoDriver();
+#endif
+
 //------------------------------------------------------------------------------
 
 static bool quit;
@@ -553,6 +559,18 @@ static bool init()
 	input_init(&display_params, &config);
 	play_ctx = play_init(&display_params);
 	menu_ctx = menu_init(&display_params, &config);
+
+#ifdef PLATFORM_DESKTOP_SDL
+	{
+		const char* driver = SDL_GetCurrentVideoDriver();
+
+		//Disable windowed mode if using SDL under KMSDRM
+		if (strcmp(driver, "kmsdrm") == 0 || strcmp(driver, "KMSDRM") == 0) {
+			config.fullscreen = true;
+			config.fixed_window_mode = true;
+		}
+	}
+#endif
 
 	if (!renderer_init(&display_params, &config, play_ctx, menu_ctx)) {
 		show_error("Renderer initialization failed.");

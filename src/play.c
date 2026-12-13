@@ -47,20 +47,18 @@ extern const int data_gush_move_pattern_2[];
 static DisplayParams* display_params;
 static PlayCtx ctx; //Gameplay context
 
-static float delta_time; //Time elapsed since the previous frame
-
-static bool  ignore_user_input;
-static bool  input_left,  old_input_left;
-static bool  input_right, old_input_right;
-static bool  input_jump,  old_input_jump;
-static float jump_timeout;
+static bool ignore_user_input;
+static bool input_left,  old_input_left;
+static bool input_right, old_input_right;
+static bool input_jump,  old_input_jump;
+static int  jump_timeout;
 
 //------------------------------------------------------------------------------
 
 //Function prototypes
 static void position_camera();
 static void set_animation(int anim, bool running, bool loop, bool reverse,
-	int num_frames, float delay);
+	int num_frames, int delay);
 static void start_animation(int anim);
 static void add_crack_particles(int x, int y);
 static void move_bus_to_end();
@@ -101,8 +99,6 @@ void play_clear()
 {
 	int i;
 
-	delta_time = 0;
-
 	ignore_user_input = true;
 	input_left = false;
 	input_right = false;
@@ -131,7 +127,7 @@ void play_clear()
 	ctx.bus_stop_signs[0].x = 0;
 	ctx.bus_stop_signs[1].x = 0;
 
-	ctx.crate_push_remaining = 0.7f;
+	ctx.crate_push_remaining = SECS_07;
 
 	ctx.cam.x = 0;
 	ctx.cam.y = 0;
@@ -224,19 +220,19 @@ void play_clear()
 		ctx.crack_particles[i].x = 0;
 	}
 
-	set_animation(ANIM_PLAYER, true, true, false, 1, 0.1f);
-	set_animation(ANIM_COINS, true, true, false, 3, 0.1f);
-	set_animation(ANIM_GUSHES, true, true, false, 3, 0.05f);
-	set_animation(ANIM_HIT_SPRING, false, false, false, 6, 0.05f);
-	set_animation(ANIM_CRACK_PARTICLES, true, true, false, 2, 0.1f);
-	set_animation(ANIM_BUS_WHEELS, false, true, false, 3, 0.1f);
-	set_animation(ANIM_BUS_DOOR_REAR, false, false, false, 4, 0.1f);
-	set_animation(ANIM_BUS_DOOR_FRONT, false, false, false, 4, 0.1f);
-	set_animation(ANIM_CAR_WHEELS, false, true, false, 2, 0.05f);
-	set_animation(ANIM_HEN, false, true, false, 4, 0.05f);
+	set_animation(ANIM_PLAYER, true, true, false, 1, SECS_01);
+	set_animation(ANIM_COINS, true, true, false, 3, SECS_01);
+	set_animation(ANIM_GUSHES, true, true, false, 3, SECS_005);
+	set_animation(ANIM_HIT_SPRING, false, false, false, 6, SECS_005);
+	set_animation(ANIM_CRACK_PARTICLES, true, true, false, 2, SECS_01);
+	set_animation(ANIM_BUS_WHEELS, false, true, false, 3, SECS_01);
+	set_animation(ANIM_BUS_DOOR_REAR, false, false, false, 4, SECS_01);
+	set_animation(ANIM_BUS_DOOR_FRONT, false, false, false, 4, SECS_01);
+	set_animation(ANIM_CAR_WHEELS, false, true, false, 2, SECS_005);
+	set_animation(ANIM_HEN, false, true, false, 4, SECS_005);
 
 	for (i = 0; i < MAX_COIN_SPARKS; i++) {
-		set_animation(ANIM_COIN_SPARKS + i, false, false, false, 4, 0.05f);
+		set_animation(ANIM_COIN_SPARKS + i, false, false, false, 4, SECS_005);
 	}
 	for (i = 0; i < MAX_CUTSCENE_OBJECTS; i++) {
 		set_animation(ANIM_CUTSCENE_OBJECTS + i, false, false, false, 1, 0);
@@ -247,7 +243,7 @@ void play_clear()
 
 	ctx.push_arrow.xoffs = 0;
 	ctx.push_arrow.xvel = 0;
-	ctx.push_arrow.delay = 1;
+	ctx.push_arrow.delay = SECS_1;
 
 	ctx.player_reached_flagman = false;
 	ctx.hen_reached_flagman = false;
@@ -276,10 +272,8 @@ void play_set_input(int input_state)
 	}
 }
 
-void play_update(float dt)
+void play_update()
 {
-	delta_time = dt;
-
 	begin_update();
 	update_remaining_time();
 	update_score_count();
@@ -365,7 +359,7 @@ static void position_camera()
 }
 
 static void set_animation(int anim, bool running, bool loop, bool reverse,
-	int num_frames, float delay)
+	int num_frames, int delay)
 {
 	Anim* a = &ctx.anims[anim];
 
@@ -465,7 +459,7 @@ static void show_player_in_bus()
 static void start_score_count()
 {
 	ctx.counting_score = true;
-	ctx.time_delay = 0.1f;
+	ctx.time_delay = SECS_01;
 }
 
 //------------------------------------------------------------------------------
@@ -481,8 +475,9 @@ static void begin_update()
 	pl->old_anim_type = pl->anim_type;
 	pl->on_floor = false;
 
-	jump_timeout -= delta_time;
-	if (jump_timeout < 0) jump_timeout = 0;
+	if (jump_timeout > 0) {
+		jump_timeout--;
+	}
 }
 
 //Updates the remaining time and acts if the time has run out
@@ -490,10 +485,10 @@ static void update_remaining_time()
 {
 	if (!ctx.time_running) return;
 
-	ctx.time_delay -= delta_time;
+	ctx.time_delay--;
 	if (ctx.time_delay > 0) return;
 
-	ctx.time_delay = 1;
+	ctx.time_delay = SECS_1;
 	ctx.time--;
 
 	if (ctx.time <= 10 && ctx.time >= 0) {
@@ -520,10 +515,10 @@ static void update_score_count()
 		return;
 	}
 
-	ctx.time_delay -= delta_time;
+	ctx.time_delay--;
 	if (ctx.time_delay > 0) return;
 
-	ctx.time_delay = 0.1f;
+	ctx.time_delay = SECS_01;
 	ctx.time--;
 	ctx.score += 10;
 	audio_play_sfx(SFX_SCORE);
@@ -536,8 +531,8 @@ static void move_objects()
 	int i;
 
 	//Bus
-	ctx.bus.xvel += ctx.bus.acc * delta_time;
-	ctx.bus.x += ctx.bus.xvel * delta_time;
+	ctx.bus.xvel += ctx.bus.acc / STEPS_PER_SECOND;
+	ctx.bus.x += ctx.bus.xvel / STEPS_PER_SECOND;
 
 	//Moving banana peels
 	for (i = 0; i < MAX_MOVING_PEELS; i++) {
@@ -546,9 +541,9 @@ static void move_objects()
 		//If there is no moving peel, skip
 		if (peel->x <= 0) continue;
 
-		peel->yvel += peel->grav * delta_time;
-		peel->x += peel->xvel * delta_time;
-		peel->y += peel->yvel * delta_time;
+		peel->yvel += peel->grav / STEPS_PER_SECOND;
+		peel->x += peel->xvel / STEPS_PER_SECOND;
+		peel->y += peel->yvel / STEPS_PER_SECOND;
 
 		//Deactivate the peel when it gets too far downwards
 		if (peel->y >= 400) {
@@ -582,7 +577,7 @@ static void move_objects()
 		//Skip gush cracks
 		if (gush->is_crack) continue;
 
-		y += yvel * delta_time;
+		y += yvel / STEPS_PER_SECOND;
 
 		//If the gush reaches its destination Y position
 		if ((yvel < 0 && y <= ydest) || (yvel > 0 && y >= ydest)) {
@@ -604,7 +599,7 @@ static void move_objects()
 
 	//Grabbed rope
 	if (ctx.grabbed_rope.index >= 0) {
-		ctx.grabbed_rope.x += ctx.grabbed_rope.xvel * delta_time;
+		ctx.grabbed_rope.x += ctx.grabbed_rope.xvel / STEPS_PER_SECOND;
 
 		if (ctx.grabbed_rope.x >= ctx.grabbed_rope.xmax) {
 			ctx.grabbed_rope.x = ctx.grabbed_rope.xmax;
@@ -622,7 +617,7 @@ static void move_objects()
 		if (crate->x > 0 && crate->pushed) {
 			Solid* sol = &ctx.solids[crate->solid];
 
-			crate->x += 72 * delta_time;
+			crate->x += 72.0f / STEPS_PER_SECOND;
 			if (crate->x >= crate->xmax) crate->x = crate->xmax;
 
 			sol->left = (int)crate->x;
@@ -632,7 +627,7 @@ static void move_objects()
 
 	//Passing car
 	if (ctx.car.x > 0) {
-		ctx.car.x += ctx.car.xvel * delta_time;
+		ctx.car.x += ctx.car.xvel / STEPS_PER_SECOND;
 
 		if (ctx.car.x >= ctx.cam.x + VSCREEN_MAX_WIDTH + 64) {
 			ctx.car.x = 0;
@@ -641,8 +636,8 @@ static void move_objects()
 
 	//Hen
 	if (ctx.hen.x > 0) {
-		ctx.hen.xvel += ctx.hen.acc * delta_time;
-		ctx.hen.x += ctx.hen.xvel * delta_time;
+		ctx.hen.xvel += ctx.hen.acc / STEPS_PER_SECOND;
+		ctx.hen.x += ctx.hen.xvel / STEPS_PER_SECOND;
 
 		if (ctx.hen.x > ctx.cam.x + VSCREEN_MAX_WIDTH + 64) {
 			ctx.hen.x = 0;
@@ -656,9 +651,9 @@ static void move_objects()
 		//Skip inexistent particles
 		if (ptcl->x <= 0) continue;
 
-		ptcl->yvel += ptcl->grav * delta_time;
-		ptcl->x += ptcl->xvel * delta_time;
-		ptcl->y += ptcl->yvel * delta_time;
+		ptcl->yvel += ptcl->grav / STEPS_PER_SECOND;
+		ptcl->x += ptcl->xvel / STEPS_PER_SECOND;
+		ptcl->y += ptcl->yvel / STEPS_PER_SECOND;
 
 		if (ptcl->y >= 400) {
 			ptcl->x = 0;
@@ -672,10 +667,10 @@ static void move_objects()
 		//Skip inexistent cutscene objects
 		if (cobj->type == COBJ_NONE) continue;
 
-		cobj->xvel += cobj->acc * delta_time;
-		cobj->yvel += cobj->grav * delta_time;
-		cobj->x += cobj->xvel * delta_time;
-		cobj->y += cobj->yvel * delta_time;
+		cobj->xvel += cobj->acc / STEPS_PER_SECOND;
+		cobj->yvel += cobj->grav / STEPS_PER_SECOND;
+		cobj->x += cobj->xvel / STEPS_PER_SECOND;
+		cobj->y += cobj->yvel / STEPS_PER_SECOND;
 	}
 }
 
@@ -709,13 +704,13 @@ static void move_player()
 
 	//Deceleration and acceleration
 	if (pl->xvel > 0 && pl->acc <= 0) {
-		pl->xvel -= pl->dec * delta_time;
+		pl->xvel -= pl->dec / STEPS_PER_SECOND;
 		if (pl->xvel <= 0) pl->xvel = 0;
 	} else if (pl->xvel < 0 && pl->acc >= 0) {
-		pl->xvel += pl->dec * delta_time;
+		pl->xvel += pl->dec / STEPS_PER_SECOND;
 		if (pl->xvel >= 0) pl->xvel = 0;
 	} else {
-		pl->xvel += pl->acc * delta_time;
+		pl->xvel += pl->acc / STEPS_PER_SECOND;
 
 		//Limit velocity
 		if (pl->xvel < -90) pl->xvel = -90;
@@ -723,12 +718,12 @@ static void move_player()
 	}
 
 	//Gravity
-	pl->yvel += pl->grav * delta_time;
+	pl->yvel += pl->grav / STEPS_PER_SECOND;
 	if (pl->yvel > 300) pl->yvel = 300; //Limit velocity
 
 	//Update position
-	pl->x += pl->xvel * delta_time;
-	pl->y += pl->yvel * delta_time;
+	pl->x += pl->xvel / STEPS_PER_SECOND;
+	pl->y += pl->yvel / STEPS_PER_SECOND;
 
 	//Update position relative to the rope if grabbing one
 	if (pl->state == PLAYER_STATE_GRABROPE) {
@@ -1049,7 +1044,7 @@ static void handle_player_interactions()
 
 	//Handle pushable crates
 	if (!input_right) {
-		ctx.crate_push_remaining = 0.7f;
+		ctx.crate_push_remaining = SECS_07;
 	}
 	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
 		PushableCrate* crate = &ctx.pushable_crates[i];
@@ -1073,10 +1068,10 @@ static void handle_player_interactions()
 		if (y > sol->bottom) continue;
 
 		//If we got here, the player is pushing the crate
-		ctx.crate_push_remaining -= delta_time;
+		ctx.crate_push_remaining--;
 		if (ctx.crate_push_remaining <= 0) {
 			//Finished pushing the crate
-			ctx.crate_push_remaining = 0.7f;
+			ctx.crate_push_remaining = SECS_07;
 			crate->show_arrow = false;
 			crate->pushed = true;
 
@@ -1314,7 +1309,7 @@ static void do_player_state_specifics()
 		//Prevent jump if the button is held until the flicker finishes
 		jump_timeout = 0;
 
-		pl->flicker_delay -= delta_time;
+		pl->flicker_delay--;
 		if (pl->flicker_delay <= 0) {
 			pl->state = PLAYER_STATE_NORMAL;
 		}
@@ -1422,7 +1417,7 @@ static void handle_player_state_change()
 			break;
 
 		case PLAYER_STATE_FLICKER:
-			pl->flicker_delay = 0.5f;
+			pl->flicker_delay = SECS_05;
 			pl->grav = 0;
 			pl->xvel = 0;
 			pl->yvel = 0;
@@ -1445,7 +1440,7 @@ static void move_camera()
 
 	//Horizontal camera movement
 	if (cam->xvel != 0) {
-		cam->x += cam->xvel * delta_time;
+		cam->x += cam->xvel / STEPS_PER_SECOND;
 
 		if (cam->xvel > 0 && cam->x >= cam->xdest) {
 			cam->x = cam->xdest;
@@ -1458,7 +1453,7 @@ static void move_camera()
 
 	//Vertical camera movement
 	if (cam->yvel != 0) {
-		cam->y += cam->yvel * delta_time;
+		cam->y += cam->yvel / STEPS_PER_SECOND;
 		if (cam->yvel < 0 && cam->y <= 0) {
 			cam->y = 0;
 			cam->yvel = 0;
@@ -1487,12 +1482,12 @@ static void keep_player_within_limits()
 //Acts if the player character's animation type has changed
 static void handle_player_animation_change()
 {
-	int anim_type = ctx.player.anim_type;
+	int  anim_type = ctx.player.anim_type;
 
 	bool loop = false;
 	bool reverse = false;
-	int num_frames = 0;
-	float delay = 0.0f;
+	int  num_frames = 0;
+	int  delay = 0;
 
 	//Nothing to do if the animation has not changed
 	if (anim_type == ctx.player.old_anim_type) return;
@@ -1502,56 +1497,56 @@ static void handle_player_animation_change()
 			loop = false;
 			reverse = false;
 			num_frames = 1;
-			delay = 0.0f;
+			delay = 0;
 			break;
 
 		case PLAYER_ANIM_WALK:
 			loop = true;
 			reverse = false;
 			num_frames = 6;
-			delay = 0.1f;
+			delay = SECS_01;
 			break;
 
 		case PLAYER_ANIM_WALKBACK:
 			loop = true;
 			reverse = true;
 			num_frames = 6;
-			delay = 0.1f;
+			delay = SECS_01;
 			break;
 
 		case PLAYER_ANIM_JUMP:
 			loop = false;
 			reverse = false;
 			num_frames = 1;
-			delay = 0.0f;
+			delay = 0;
 			break;
 
 		case PLAYER_ANIM_SLIP:
 			loop = false;
 			reverse = false;
 			num_frames = 4;
-			delay = 0.05f;
+			delay = SECS_005;
 			break;
 
 		case PLAYER_ANIM_SLIPREV:
 			loop = false;
 			reverse = true;
 			num_frames = 4;
-			delay = 0.05f;
+			delay = SECS_005;
 			break;
 
 		case PLAYER_ANIM_THROWBACK:
 			loop = false;
 			reverse = false;
 			num_frames = 3;
-			delay = 0.05f;
+			delay = SECS_005;
 			break;
 
 		case PLAYER_ANIM_GRABROPE:
 			loop = false;
 			reverse = false;
 			num_frames = 1;
-			delay = 0.0f;
+			delay = 0;
 			break;
 	}
 
@@ -1566,9 +1561,9 @@ static void update_animations()
 	//Set animation speed for bus wheels
 	ctx.anims[ANIM_BUS_WHEELS].running = false;
 	if (ctx.bus.xvel > 0) {
-		float max_delay = 0.1f;
-		if (ctx.bus.xvel > 84)  max_delay = 0.05f;
-		if (ctx.bus.xvel > 132) max_delay = 0.02f;
+		int max_delay = SECS_01;
+		if (ctx.bus.xvel > 84)  max_delay = SECS_005;
+		if (ctx.bus.xvel > 132) max_delay = SECS_002;
 
 		ctx.anims[ANIM_BUS_WHEELS].running = true;
 		ctx.anims[ANIM_BUS_WHEELS].max_delay = max_delay;
@@ -1584,7 +1579,7 @@ static void update_animations()
 
 		if (!anim->running) continue;
 
-		anim->delay -= delta_time;
+		anim->delay--;
 		if (anim->delay > 0) continue;
 
 		anim->delay = anim->max_delay;
@@ -1608,7 +1603,7 @@ static void update_animations()
 //Moves the arrows indicating that a crate is pushable
 static void move_push_arrow()
 {
-	ctx.push_arrow.xoffs += ctx.push_arrow.xvel * delta_time;
+	ctx.push_arrow.xoffs += ctx.push_arrow.xvel / STEPS_PER_SECOND;
 	if (ctx.push_arrow.xoffs >= 8) {
 		ctx.push_arrow.xoffs = 8;
 		ctx.push_arrow.xvel = -30;
@@ -1618,13 +1613,13 @@ static void move_push_arrow()
 		ctx.push_arrow.xvel = 0;
 	}
 
-	ctx.push_arrow.delay -= delta_time;
+	ctx.push_arrow.delay--;
 	if (ctx.push_arrow.delay <= 0) {
 		ctx.push_arrow.delay = 0;
 
 		if (ctx.push_arrow.xoffs == 0) {
 			ctx.push_arrow.xvel = 30;
-			ctx.push_arrow.delay = 1;
+			ctx.push_arrow.delay = SECS_1;
 		}
 	}
 }
@@ -1667,7 +1662,7 @@ static void update_sequence()
 	ctx.wipe_in = false;
 	ctx.wipe_out = false;
 
-	ctx.sequence_delay -= delta_time;
+	ctx.sequence_delay--;
 	if (ctx.sequence_delay > 0) return;
 
 	ctx.sequence_delay = 0;
@@ -1680,7 +1675,7 @@ static void update_sequence()
 			cam->follow_player = true;
 			cam->fixed_at_leftmost = false;
 			ctx.time_running = true;
-			ctx.time_delay = 1;
+			ctx.time_delay = SECS_1;
 			ctx.can_pause = true;
 			ctx.sequence_step = SEQ_NORMAL_PLAY;
 			break;
@@ -1702,7 +1697,7 @@ static void update_sequence()
 				jump_timeout = 0;
 
 				if (ctx.time_up) {
-					ctx.sequence_delay = 1;
+					ctx.sequence_delay = SECS_1;
 					if (pl->x >= level_size_pixels - 960) {
 						ctx.sequence_step = SEQ_TIMEUP_BUS_NEAR;
 					} else {
@@ -1731,7 +1726,7 @@ static void update_sequence()
 			} else {
 				ctx.sequence_step++;
 			}
-			ctx.sequence_delay = 1;
+			ctx.sequence_delay = SECS_1;
 
 			break;
 
@@ -1739,7 +1734,7 @@ static void update_sequence()
 			start_animation(ANIM_BUS_DOOR_REAR);
 			bus->acc = 252;
 			bus->xvel = 6;
-			ctx.sequence_delay = 2;
+			ctx.sequence_delay = SECS_2;
 			ctx.sequence_step = SEQ_NORMAL_PLAY_START;
 			break;
 
@@ -1751,14 +1746,14 @@ static void update_sequence()
 			start_animation(ANIM_BUS_DOOR_FRONT);
 			bus->acc = 252;
 			bus->xvel = 6;
-			ctx.sequence_delay = 2;
+			ctx.sequence_delay = SECS_2;
 			ctx.sequence_step++;
 			break;
 
 		case 21:
 			//Screen wipes to black
 			ctx.wipe_out = true;
-			ctx.sequence_delay = 1;
+			ctx.sequence_delay = SECS_1;
 			ctx.sequence_step++;
 			break;
 
@@ -1784,7 +1779,7 @@ static void update_sequence()
 			if (cam->xvel != 0) break;
 			if (cam->yvel != 0) break;
 			cam->fixed_at_rightmost = true;
-			ctx.sequence_delay = 0.2f;
+			ctx.sequence_delay = SECS_02;
 			ctx.sequence_step = SEQ_BUS_LEAVING;
 			break;
 
@@ -1796,7 +1791,7 @@ static void update_sequence()
 			cam->xvel = 0;
 			cam->yvel = 0;
 			ctx.wipe_out = true;
-			ctx.sequence_delay = 0.5f;
+			ctx.sequence_delay = SECS_05;
 			ctx.sequence_step++;
 			break;
 
@@ -1810,7 +1805,7 @@ static void update_sequence()
 			ctx.car.x = 0;
 			ctx.hen.x = 0;
 			ctx.wipe_in = true;
-			ctx.sequence_delay = 0.5f;
+			ctx.sequence_delay = SECS_05;
 			ctx.sequence_step++;
 			break;
 
@@ -1843,8 +1838,8 @@ static void update_sequence()
 					bird_anim->running = true;
 					bird_anim->frame = 0;
 					bird_anim->num_frames = 4;
-					bird_anim->delay = 0.1f;
-					bird_anim->max_delay = 0.1f;
+					bird_anim->delay = SECS_01;
+					bird_anim->max_delay = SECS_01;
 					bird_anim->loop = true;
 					ctx.sequence_step++;
 				}
@@ -1896,7 +1891,7 @@ static void update_sequence()
 		case 62:
 			if (!ctx.counting_score) {
 				//Score count finished
-				ctx.sequence_delay = 0.5f;
+				ctx.sequence_delay = SECS_05;
 				ctx.sequence_step++;
 			}
 			break;
@@ -1929,7 +1924,7 @@ static void update_sequence()
 		case 72:
 			if (!ctx.counting_score) {
 				//Score count finished
-				ctx.sequence_delay = 0.5f;
+				ctx.sequence_delay = SECS_05;
 				ctx.sequence_step++;
 			}
 			break;
@@ -1937,7 +1932,7 @@ static void update_sequence()
 		case 73:
 			//Bus front door closes
 			start_animation(ANIM_BUS_DOOR_FRONT);
-			ctx.sequence_delay = 0.5f;
+			ctx.sequence_delay = SECS_05;
 			ctx.sequence_step++;
 			break;
 
@@ -1951,8 +1946,8 @@ static void update_sequence()
 			bearded_man_anim->running = true;
 			bearded_man_anim->frame = 0;
 			bearded_man_anim->num_frames = 6;
-			bearded_man_anim->delay = 0.1f;
-			bearded_man_anim->max_delay = 0.1f;
+			bearded_man_anim->delay = SECS_01;
+			bearded_man_anim->max_delay = SECS_01;
 			bearded_man_anim->loop = true;
 			ctx.sequence_step++;
 			break;
@@ -1977,7 +1972,7 @@ static void update_sequence()
 				bearded_man_anim->num_frames = 1;
 				ctx.anims[ANIM_BUS_DOOR_FRONT].reverse = false;
 				start_animation(ANIM_BUS_DOOR_FRONT);
-				ctx.sequence_delay = 0.5f;
+				ctx.sequence_delay = SECS_05;
 				ctx.sequence_step++;
 			}
 			break;
@@ -1994,7 +1989,7 @@ static void update_sequence()
 			if (bearded_man->y >= BUS_Y + 35 && bearded_man->yvel > 0) {
 				bearded_man->type = COBJ_NONE;
 				bus->front_character = BUS_FRONT_CHAR_BEARDED_MAN;
-				ctx.sequence_delay = 0.2f;
+				ctx.sequence_delay = SECS_02;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2008,7 +2003,7 @@ static void update_sequence()
 		case 80: //SEQ_GOAL_REACHED_SCENE3
 			//Player character slips on a banana peel and hits the floor
 			if (pl->state == PLAYER_STATE_SLIP) {
-				ctx.sequence_delay = 0.7f;
+				ctx.sequence_delay = SECS_07;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2048,7 +2043,7 @@ static void update_sequence()
 		case 84:
 			if (!ctx.counting_score) {
 				//Score count finished
-				ctx.sequence_delay = 0.5f;
+				ctx.sequence_delay = SECS_05;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2084,7 +2079,7 @@ static void update_sequence()
 				cutscene_player->type = COBJ_PLAYER_CLEAN_DUNG;
 				cutscene_player->x = pl->x;
 				cutscene_player->y = pl->y;
-				ctx.sequence_delay = 0.2f;
+				ctx.sequence_delay = SECS_02;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2094,10 +2089,10 @@ static void update_sequence()
 			cutscene_player_anim->running = true;
 			cutscene_player_anim->frame = 0;
 			cutscene_player_anim->num_frames = 9;
-			cutscene_player_anim->delay = 0.2f;
-			cutscene_player_anim->max_delay = 0.2f;
+			cutscene_player_anim->delay = SECS_02;
+			cutscene_player_anim->max_delay = SECS_02;
 			cutscene_player_anim->loop = false;
-			ctx.sequence_delay = 2.0f;
+			ctx.sequence_delay = SECS_2;
 			ctx.sequence_step++;
 			break;
 
@@ -2105,7 +2100,7 @@ static void update_sequence()
 			//Player character finishes cleaning the dung
 			pl->state = PLAYER_STATE_NORMAL;
 			cutscene_player->type = COBJ_NONE;
-			ctx.sequence_delay = 0.2f;
+			ctx.sequence_delay = SECS_02;
 			ctx.sequence_step++;
 			break;
 
@@ -2127,7 +2122,7 @@ static void update_sequence()
 		case 96:
 			if (!ctx.counting_score) {
 				//Score count finished
-				ctx.sequence_delay = 0.5f;
+				ctx.sequence_delay = SECS_05;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2170,8 +2165,8 @@ static void update_sequence()
 				cutscene_player_anim->running = true;
 				cutscene_player_anim->num_frames = 4;
 				cutscene_player_anim->loop = true;
-				cutscene_player_anim->delay = 0.1f;
-				cutscene_player_anim->max_delay = 0.1f;
+				cutscene_player_anim->delay = SECS_01;
+				cutscene_player_anim->max_delay = SECS_01;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2189,7 +2184,7 @@ static void update_sequence()
 		case 104:
 			if (!ctx.counting_score) {
 				//Score count finished
-				ctx.sequence_delay = 0.5f;
+				ctx.sequence_delay = SECS_05;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2197,7 +2192,7 @@ static void update_sequence()
 		case 105:
 			//Screen wipes to black
 			ctx.wipe_out = true;
-			ctx.sequence_delay = 1;
+			ctx.sequence_delay = SECS_1;
 			ctx.sequence_step++;
 			break;
 
@@ -2225,12 +2220,12 @@ static void update_sequence()
 			flagman_anim->reverse = false;
 			flagman_anim->frame = 3;
 			flagman_anim->num_frames = 4;
-			flagman_anim->delay = 0.1f;
-			flagman_anim->max_delay = 0.1f;
+			flagman_anim->delay = SECS_01;
+			flagman_anim->max_delay = SECS_01;
 
-			set_animation(ANIM_CAR_WHEELS, false, true, false, 2, 0.1f);
+			set_animation(ANIM_CAR_WHEELS, false, true, false, 2, SECS_01);
 
-			ctx.sequence_delay = 1;
+			ctx.sequence_delay = SECS_1;
 			ctx.sequence_step++;
 			break;
 
@@ -2238,15 +2233,15 @@ static void update_sequence()
 			//Camera moves to the right
 			cam->xvel = (CAMERA_XVEL / 4);
 			cam->xdest = 992;
-			ctx.sequence_delay = 3;
+			ctx.sequence_delay = SECS_3;
 			ctx.sequence_step++;
 			break;
 
 		case 112:
 			//Traffic jam starts moving
 			bus->xvel = 72;
-			ctx.anims[ANIM_CAR_WHEELS].delay = 0.1f;
-			ctx.anims[ANIM_CAR_WHEELS].max_delay = 0.1f;
+			ctx.anims[ANIM_CAR_WHEELS].delay = SECS_01;
+			ctx.anims[ANIM_CAR_WHEELS].max_delay = SECS_01;
 			start_animation(ANIM_CAR_WHEELS);
 			ctx.sequence_step++;
 			break;
@@ -2258,7 +2253,7 @@ static void update_sequence()
 				bus->xvel = 0;
 				ctx.anims[ANIM_CAR_WHEELS].running = false;
 				ctx.anims[ANIM_CAR_WHEELS].frame = 0;
-				ctx.sequence_delay = 1;
+				ctx.sequence_delay = SECS_1;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2273,8 +2268,8 @@ static void update_sequence()
 			cutscene_player_anim->running = true;
 			cutscene_player_anim->num_frames = 4;
 			cutscene_player_anim->loop = true;
-			cutscene_player_anim->delay = 0.1f;
-			cutscene_player_anim->max_delay = 0.1f;
+			cutscene_player_anim->delay = SECS_01;
+			cutscene_player_anim->max_delay = SECS_01;
 			ctx.sequence_step++;
 			break;
 
@@ -2308,7 +2303,7 @@ static void update_sequence()
 				cutscene_player->acc = 0;
 				cutscene_player_anim->running = false;
 				cutscene_player_anim->frame = 0;
-				ctx.sequence_delay = 1;
+				ctx.sequence_delay = SECS_1;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2327,7 +2322,7 @@ static void update_sequence()
 				bus->xvel = 0;
 				ctx.anims[ANIM_CAR_WHEELS].running = false;
 				ctx.anims[ANIM_CAR_WHEELS].frame = 0;
-				ctx.sequence_delay = 1;
+				ctx.sequence_delay = SECS_1;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2363,7 +2358,7 @@ static void update_sequence()
 				ctx.hen.acc = 0;
 				ctx.anims[ANIM_HEN].running = false;
 				ctx.anims[ANIM_HEN].frame = 1;
-				ctx.sequence_delay = 1;
+				ctx.sequence_delay = SECS_1;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2388,7 +2383,7 @@ static void update_sequence()
 				ctx.anims[ANIM_CAR_WHEELS].running = false;
 				ctx.anims[ANIM_CAR_WHEELS].frame = 0;
 				start_animation(ANIM_BUS_DOOR_FRONT);
-				ctx.sequence_delay = 3;
+				ctx.sequence_delay = SECS_3;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2396,7 +2391,7 @@ static void update_sequence()
 		case 124:
 			//Screen wipes to black
 			ctx.wipe_out = true;
-			ctx.sequence_delay = 1;
+			ctx.sequence_delay = SECS_1;
 			ctx.sequence_step++;
 			break;
 

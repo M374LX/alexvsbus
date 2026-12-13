@@ -44,8 +44,7 @@
 #define RELEASE "2025.06.16.0"
 #define REPOSITORY "https://github.com/M374LX/alexvsbus"
 
-//Maximum delta time
-#define MAX_DT (1.0f / 30.0f)
+#define STEPS_PER_SECOND 60
 
 //Screen types
 enum {
@@ -104,7 +103,6 @@ enum {
 //Other screen wiping constants
 #define WIPE_MAX_VALUE (VSCREEN_MAX_HEIGHT / 2)
 #define WIPE_DELTA 8
-#define WIPE_MAX_DELAY 0.03f
 
 //Text colors
 enum {
@@ -116,6 +114,23 @@ enum {
 //As in many retro games, 8x8 tiles are commonly used as the basic unit for
 //positioning and size
 #define TILE_SIZE 8
+
+
+
+//==========================================================================
+// Constants: time intervals
+//
+
+#define SECS_002 (0.02f * STEPS_PER_SECOND)
+#define SECS_005 (0.05f * STEPS_PER_SECOND)
+#define SECS_01  (0.1f  * STEPS_PER_SECOND)
+#define SECS_02  (0.2f  * STEPS_PER_SECOND)
+#define SECS_05  (0.5f  * STEPS_PER_SECOND)
+#define SECS_07  (0.7f  * STEPS_PER_SECOND)
+#define SECS_1   (1.0f  * STEPS_PER_SECOND)
+#define SECS_2   (2.0f  * STEPS_PER_SECOND)
+#define SECS_3   (3.0f  * STEPS_PER_SECOND)
+#define SECS_4   (4.0f  * STEPS_PER_SECOND)
 
 
 
@@ -530,7 +545,7 @@ enum {
 //Even if the player presses the jump button before the character hits the
 //floor, a timer is started and a jump is triggered if the character hits
 //the floor before this amount of time passes
-#define JUMP_TIMEOUT 0.2f
+#define JUMP_TIMEOUT SECS_02
 
 //Player character's bounding box and height
 #define PLAYER_BOX_OFFSET_X 8
@@ -788,7 +803,7 @@ typedef struct {
 	bool on_floor;
 	bool fell; //Fell into a deep hole
 	int height;
-	float flicker_delay;
+	int flicker_delay;
 	int anim_type; //Animation type
 
 	float x, y; //Position
@@ -950,7 +965,7 @@ typedef struct {
 typedef struct {
 	float xoffs;
 	float xvel;
-	float delay;
+	int delay;
 } PushArrow;
 
 //Animation
@@ -960,8 +975,8 @@ typedef struct {
 	bool reverse;
 	int frame;
 	int num_frames;
-	float delay;
-	float max_delay;
+	int delay;
+	int max_delay;
 } Anim;
 
 //Gameplay context
@@ -977,7 +992,7 @@ typedef struct {
 	int goal_scene; //Which of the five cutscenes to use when reaching the goal (1-5)
 
 	int time;
-	float time_delay;
+	int time_delay;
 
 	bool time_running;
 	bool time_up;
@@ -989,7 +1004,7 @@ typedef struct {
 
 	int pole_x;
 
-	float crate_push_remaining;
+	int crate_push_remaining;
 
 	PlayCamera cam;
 	Player player;
@@ -1057,7 +1072,7 @@ typedef struct {
 
 	//Sequence
 	int sequence_step;
-	float sequence_delay;
+	int sequence_delay;
 	bool skip_initial_sequence;
 	bool wipe_in;
 	bool wipe_out;

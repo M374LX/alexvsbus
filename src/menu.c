@@ -57,7 +57,7 @@ static Config* config;
 static bool wait_input_up;
 static int cursor_direction;
 static int prev_cursor_direction;
-static float cursor_delay;
+static int cursor_delay;
 static int cheat_pos;
 
 //If the selected item is between store_sel_min and store_sel_max (inclusive),
@@ -277,7 +277,7 @@ void menu_close_all()
 	close_all();
 }
 
-void menu_update(float dt)
+void menu_update()
 {
 	bool selection_changed;
 
@@ -290,13 +290,13 @@ void menu_update(float dt)
 	//Handle selected item change
 	selection_changed = false;
 	if (cursor_direction != MENUDIR_NONE) {
-		cursor_delay -= dt;
+		cursor_delay--;
 
 		if (prev_cursor_direction != cursor_direction) {
-			cursor_delay = 0.5f;
+			cursor_delay = SECS_05;
 			selection_changed = true;
 		} else if (cursor_delay <= 0) {
-			cursor_delay = 0.1f;
+			cursor_delay = SECS_01;
 			selection_changed = true;
 		}
 	}

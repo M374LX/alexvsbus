@@ -66,7 +66,7 @@ int input_read();
 PlayCtx* play_init(DisplayParams* dp);
 void play_clear();
 void play_set_input(int input_held);
-void play_update(float dt);
+void play_update();
 void play_adapt_to_screen_size();
 
 //From lineread.c
@@ -88,7 +88,7 @@ void menu_handle_tap(int x, int y);
 void menu_handle_keys(int input_held, int input_hit);
 void menu_open(int menu_type);
 void menu_close_all();
-void menu_update(float dt);
+void menu_update();
 void menu_show_error(const char* msg);
 void menu_adapt_to_screen_size();
 
@@ -151,9 +151,6 @@ static struct {
 //Path to the config file
 static char config_path[512];
 
-//Delta time (seconds since the previous frame)
-static float delta_time;
-
 //Display parameters
 static DisplayParams display_params;
 
@@ -172,7 +169,7 @@ static PlayCtx* play_ctx;
 
 //Delayed action
 static int delayed_action_type;
-static float action_delay;
+static int action_delay;
 
 //Menu
 static MenuCtx* menu_ctx;
@@ -187,7 +184,7 @@ static bool wait_input_up;
 static int wipe_cmd;
 static int wipe_value;
 static int wipe_delta;
-static float wipe_delay;
+static int wipe_delay;
 
 //------------------------------------------------------------------------------
 
@@ -200,7 +197,6 @@ static void show_error(const char* err);
 static bool init();
 static void main_loop();
 static void cleanup();
-static void get_delta_time();
 static void handle_input();
 static void update_current_screen();
 static void handle_menu_action();
@@ -537,6 +533,7 @@ static bool init()
 	SetTraceLogLevel(LOG_NONE);
 	InitWindow(VSCREEN_MAX_WIDTH, VSCREEN_MAX_HEIGHT, GAME_TITLE);
 	SetExitKey(KEY_NULL);
+	SetTargetFPS(STEPS_PER_SECOND);
 
 	if (!IsWindowReady()) {
 		show_error("Graphics device initialization failed.");
@@ -610,7 +607,6 @@ static void main_loop()
 			quit = true;
 		}
 
-		get_delta_time();
 		handle_input();
 		audio_update();
 		update_current_screen();
@@ -636,14 +632,6 @@ static void cleanup()
 }
 
 //------------------------------------------------------------------------------
-
-static void get_delta_time()
-{
-	delta_time = GetFrameTime();
-
-	//Limit delta time to prevent problems with collision detection
-	if (delta_time > MAX_DT) delta_time = MAX_DT;
-}
 
 static void handle_input()
 {
@@ -682,7 +670,7 @@ static void update_current_screen()
 {
 	if (screen_type == SCR_MENU) {
 		menu_handle_keys(input_held, input_hit);
-		menu_update(delta_time);
+		menu_update();
 		handle_menu_action();
 
 		//Menu just closed
@@ -691,7 +679,7 @@ static void update_current_screen()
 		}
 	} else if (screen_type == SCR_PLAY) {
 		play_set_input(input_held);
-		play_update(delta_time);
+		play_update();
 		check_game_progress();
 		handle_level_end();
 		handle_pause();
@@ -709,7 +697,7 @@ static void handle_menu_action()
 			play_ctx->difficulty = menu_ctx->selected_difficulty;
 			play_ctx->level_num  = menu_ctx->selected_level_num;
 			delayed_action_type  = DELACT_START_PLAY;
-			action_delay = 0.7f;
+			action_delay = SECS_07;
 			break;
 
 		case MENUACT_RESUME:
@@ -805,7 +793,7 @@ static void handle_delayed_action()
 {
 	if (delayed_action_type == DELACT_NONE) return;
 
-	action_delay -= delta_time;
+	action_delay--;
 	if (action_delay > 0) return;
 
 	switch (delayed_action_type) {
@@ -842,13 +830,13 @@ static void update_screen_wipe()
 
 	switch (wipe_cmd) {
 		case WIPECMD_IN:
-			wipe_delay = WIPE_MAX_DELAY;
+			wipe_delay = 2;
 			wipe_value = WIPE_MAX_VALUE;
 			wipe_delta = -WIPE_DELTA;
 			break;
 
 		case WIPECMD_OUT:
-			wipe_delay = WIPE_MAX_DELAY;
+			wipe_delay = 2;
 			wipe_value = 0;
 			wipe_delta = WIPE_DELTA;
 			break;
@@ -861,10 +849,10 @@ static void update_screen_wipe()
 
 	wipe_cmd = WIPECMD_NONE;
 
-	wipe_delay -= delta_time;
+	wipe_delay--;
 	if (wipe_delay > 0) return;
 
-	wipe_delay = WIPE_MAX_DELAY;
+	wipe_delay  = 2;
 	wipe_value += wipe_delta;
 
 	if (wipe_value <= 0) {
@@ -922,7 +910,7 @@ static void show_final_score()
 	} else {
 		delayed_action_type = DELACT_NEXT_DIFFICULTY;
 	}
-	action_delay = 4.0f;
+	action_delay = SECS_4;
 
 	wipe_cmd = WIPECMD_CLEAR;
 }

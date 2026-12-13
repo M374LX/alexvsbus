@@ -874,32 +874,41 @@ static void draw_hud()
 
 static void draw_final_score()
 {
-	int cx = (display_params->vscreen_width  / TILE_SIZE) / 2 * TILE_SIZE;
-	int cy = (display_params->vscreen_height / TILE_SIZE) / 2 * TILE_SIZE;
+	int cx = (display_params->vscreen_width  / 2) / TILE_SIZE;
+	int cy = (display_params->vscreen_height / 2) / TILE_SIZE;
 	int x = 0;
+	int y = 0;
+	int half_len = 0;
 	const char* msg = "";
 
-	draw_text("SCORE:", TXTCOL_WHITE, cx - 7 * TILE_SIZE, cy - TILE_SIZE);
-	draw_digits(play_ctx->score, 6, TXTCOL_WHITE, cx + 1 * TILE_SIZE, cy - TILE_SIZE);
+	x = (cx - 7) * TILE_SIZE;
+	y = (cy - 1) * TILE_SIZE;
+	draw_text("SCORE:", TXTCOL_WHITE, x, y);
+
+	x = (cx + 1) * TILE_SIZE;
+	y = (cy - 1) * TILE_SIZE;
+	draw_digits(play_ctx->score, 6, TXTCOL_WHITE, x, y);
 
 	switch (play_ctx->difficulty) {
 		case DIFFICULTY_NORMAL:
-			x = cx - 12 * TILE_SIZE;
 			msg = "GET READY FOR HARD MODE!";
+			half_len = (24 / 2);
 			break;
 
 		case DIFFICULTY_HARD:
-			x = cx - 12 * TILE_SIZE;
 			msg = "GET READY FOR SUPER MODE!";
+			half_len = (25 / 2);
 			break;
 
 		case DIFFICULTY_SUPER:
-			x = cx - 4 * TILE_SIZE;
 			msg = "THE  END";
+			half_len = (8 / 2);
 			break;
 	}
 
-	draw_text(msg, TXTCOL_WHITE, x, cy + TILE_SIZE);
+	x = (cx - half_len) * TILE_SIZE;
+	y = (cy + 1) * TILE_SIZE;
+	draw_text(msg, TXTCOL_WHITE, x, y);
 }
 
 static void draw_menu()

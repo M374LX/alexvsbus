@@ -94,7 +94,6 @@ static void draw_play();
 static void draw_hud();
 static void draw_final_score();
 static void draw_menu();
-static void menu_value_to_string(MenuItem* item, char* str, int* len);
 static void draw_menu_item(MenuItem* item, bool selected);
 static void draw_menu_border(int x, int y, int width, int height,
 		bool selected, bool disabled);

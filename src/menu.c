@@ -88,6 +88,7 @@ static void set_item_value(int item, int type, int value);
 static void set_text(const char* text);
 static void append_text(const char* text);
 static const char* url(const char* str);
+
 //------------------------------------------------------------------------------
 
 MenuCtx* menu_init(DisplayParams* dp, Config* cfg)

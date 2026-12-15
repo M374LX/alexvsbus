@@ -228,7 +228,7 @@ void renderer_draw(int screen_type, int input_state, int wipe_value)
 	}
 
 	if (save_failed) {
-		char* msg = "UNABLE TO SAVE GAME PROGRESS";
+		const char* msg = "UNABLE TO SAVE GAME PROGRESS";
 		int len = 28; //Length of the message above
 		int x = ((vscreen_width / TILE_SIZE) - len) / 2;
 

@@ -718,7 +718,7 @@ typedef struct {
 	int align;
 	int offset_x, offset_y;
 	int width, height;
-	char* caption;
+	const char* caption;
 	int value_type; //VALUE_* constants
 	int value;
 	int icon_sprite;

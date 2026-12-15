@@ -73,7 +73,7 @@ static int num_solids;
 //------------------------------------------------------------------------------
 
 //Function prototypes
-static int  read_file();
+static int  read_file(const char* filename);
 static bool check_numbers();
 static bool add_deep_holes();
 static bool add_passageways();

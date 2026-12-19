@@ -385,33 +385,33 @@ static void add_crack_particles(int x, int y)
 {
 	ctx.crack_particles[ctx.next_crack_particle].x = x;
 	ctx.crack_particles[ctx.next_crack_particle].y = y;
-	ctx.crack_particles[ctx.next_crack_particle].xvel = -15;
-	ctx.crack_particles[ctx.next_crack_particle].yvel = -120;
-	ctx.crack_particles[ctx.next_crack_particle].grav =  198;
+	ctx.crack_particles[ctx.next_crack_particle].xvel = -PXS_15;
+	ctx.crack_particles[ctx.next_crack_particle].yvel = -PXS_120;
+	ctx.crack_particles[ctx.next_crack_particle].grav =  PXSS_198;
 	ctx.next_crack_particle++;
 	ctx.next_crack_particle %= MAX_CRACK_PARTICLES;
 
 	ctx.crack_particles[ctx.next_crack_particle].x = x;
 	ctx.crack_particles[ctx.next_crack_particle].y = y;
-	ctx.crack_particles[ctx.next_crack_particle].xvel = -6;
-	ctx.crack_particles[ctx.next_crack_particle].yvel = -192;
-	ctx.crack_particles[ctx.next_crack_particle].grav =  198;
+	ctx.crack_particles[ctx.next_crack_particle].xvel = -PXS_6;
+	ctx.crack_particles[ctx.next_crack_particle].yvel = -PXS_192;
+	ctx.crack_particles[ctx.next_crack_particle].grav =  PXSS_198;
 	ctx.next_crack_particle++;
 	ctx.next_crack_particle %= MAX_CRACK_PARTICLES;
 
 	ctx.crack_particles[ctx.next_crack_particle].x = x;
 	ctx.crack_particles[ctx.next_crack_particle].y = y;
-	ctx.crack_particles[ctx.next_crack_particle].xvel =  15;
-	ctx.crack_particles[ctx.next_crack_particle].yvel = -120;
-	ctx.crack_particles[ctx.next_crack_particle].grav =  198;
+	ctx.crack_particles[ctx.next_crack_particle].xvel =  PXS_15;
+	ctx.crack_particles[ctx.next_crack_particle].yvel = -PXS_120;
+	ctx.crack_particles[ctx.next_crack_particle].grav =  PXSS_198;
 	ctx.next_crack_particle++;
 	ctx.next_crack_particle %= MAX_CRACK_PARTICLES;
 
 	ctx.crack_particles[ctx.next_crack_particle].x = x;
 	ctx.crack_particles[ctx.next_crack_particle].y = y;
-	ctx.crack_particles[ctx.next_crack_particle].xvel =  6;
-	ctx.crack_particles[ctx.next_crack_particle].yvel = -192;
-	ctx.crack_particles[ctx.next_crack_particle].grav =  198;
+	ctx.crack_particles[ctx.next_crack_particle].xvel =  PXS_6;
+	ctx.crack_particles[ctx.next_crack_particle].yvel = -PXS_192;
+	ctx.crack_particles[ctx.next_crack_particle].grav =  PXSS_198;
 	ctx.next_crack_particle++;
 	ctx.next_crack_particle %= MAX_CRACK_PARTICLES;
 }
@@ -531,8 +531,8 @@ static void move_objects()
 	int i;
 
 	//Bus
-	ctx.bus.xvel += ctx.bus.acc / STEPS_PER_SECOND;
-	ctx.bus.x += ctx.bus.xvel / STEPS_PER_SECOND;
+	ctx.bus.xvel += ctx.bus.acc;
+	ctx.bus.x += ctx.bus.xvel;
 
 	//Moving banana peels
 	for (i = 0; i < MAX_MOVING_PEELS; i++) {
@@ -541,9 +541,9 @@ static void move_objects()
 		//If there is no moving peel, skip
 		if (peel->x <= 0) continue;
 
-		peel->yvel += peel->grav / STEPS_PER_SECOND;
-		peel->x += peel->xvel / STEPS_PER_SECOND;
-		peel->y += peel->yvel / STEPS_PER_SECOND;
+		peel->yvel += peel->grav;
+		peel->x += peel->xvel;
+		peel->y += peel->yvel;
 
 		//Deactivate the peel when it gets too far downwards
 		if (peel->y >= 400) {
@@ -577,7 +577,7 @@ static void move_objects()
 		//Skip gush cracks
 		if (gush->is_crack) continue;
 
-		y += yvel / STEPS_PER_SECOND;
+		y += yvel;
 
 		//If the gush reaches its destination Y position
 		if ((yvel < 0 && y <= ydest) || (yvel > 0 && y >= ydest)) {
@@ -599,11 +599,11 @@ static void move_objects()
 
 	//Grabbed rope
 	if (ctx.grabbed_rope.index >= 0) {
-		ctx.grabbed_rope.x += ctx.grabbed_rope.xvel / STEPS_PER_SECOND;
+		ctx.grabbed_rope.x += ctx.grabbed_rope.xvel;
 
 		if (ctx.grabbed_rope.x >= ctx.grabbed_rope.xmax) {
 			ctx.grabbed_rope.x = ctx.grabbed_rope.xmax;
-			ctx.grabbed_rope.xvel = -192;
+			ctx.grabbed_rope.xvel = -PXS_192;
 		} else if (ctx.grabbed_rope.x <= ctx.grabbed_rope.xmin) {
 			ctx.grabbed_rope.x = ctx.grabbed_rope.xmin;
 			ctx.grabbed_rope.index = -1;
@@ -617,7 +617,7 @@ static void move_objects()
 		if (crate->x > 0 && crate->pushed) {
 			Solid* sol = &ctx.solids[crate->solid];
 
-			crate->x += 72.0f / STEPS_PER_SECOND;
+			crate->x += PXS_72;
 			if (crate->x >= crate->xmax) crate->x = crate->xmax;
 
 			sol->left = (int)crate->x;
@@ -627,7 +627,7 @@ static void move_objects()
 
 	//Passing car
 	if (ctx.car.x > 0) {
-		ctx.car.x += ctx.car.xvel / STEPS_PER_SECOND;
+		ctx.car.x += ctx.car.xvel;
 
 		if (ctx.car.x >= ctx.cam.x + VSCREEN_MAX_WIDTH + 64) {
 			ctx.car.x = 0;
@@ -636,8 +636,8 @@ static void move_objects()
 
 	//Hen
 	if (ctx.hen.x > 0) {
-		ctx.hen.xvel += ctx.hen.acc / STEPS_PER_SECOND;
-		ctx.hen.x += ctx.hen.xvel / STEPS_PER_SECOND;
+		ctx.hen.xvel += ctx.hen.acc;
+		ctx.hen.x += ctx.hen.xvel;
 
 		if (ctx.hen.x > ctx.cam.x + VSCREEN_MAX_WIDTH + 64) {
 			ctx.hen.x = 0;
@@ -651,9 +651,9 @@ static void move_objects()
 		//Skip inexistent particles
 		if (ptcl->x <= 0) continue;
 
-		ptcl->yvel += ptcl->grav / STEPS_PER_SECOND;
-		ptcl->x += ptcl->xvel / STEPS_PER_SECOND;
-		ptcl->y += ptcl->yvel / STEPS_PER_SECOND;
+		ptcl->yvel += ptcl->grav;
+		ptcl->x += ptcl->xvel;
+		ptcl->y += ptcl->yvel;
 
 		if (ptcl->y >= 400) {
 			ptcl->x = 0;
@@ -667,10 +667,10 @@ static void move_objects()
 		//Skip inexistent cutscene objects
 		if (cobj->type == COBJ_NONE) continue;
 
-		cobj->xvel += cobj->acc / STEPS_PER_SECOND;
-		cobj->yvel += cobj->grav / STEPS_PER_SECOND;
-		cobj->x += cobj->xvel / STEPS_PER_SECOND;
-		cobj->y += cobj->yvel / STEPS_PER_SECOND;
+		cobj->xvel += cobj->acc;
+		cobj->yvel += cobj->grav;
+		cobj->x += cobj->xvel;
+		cobj->y += cobj->yvel;
 	}
 }
 
@@ -685,9 +685,9 @@ static void handle_car_thrown_peel()
 
 	peel->x = ctx.car.peel_throw_x + 90;
 	peel->y = 200;
-	peel->xvel = 144;
-	peel->yvel = -12;
-	peel->grav = 504;
+	peel->xvel = PXS_144;
+	peel->yvel = -PXS_12;
+	peel->grav = PXSS_504;
 	peel->xdest = peel->x + 70;
 	peel->ydest = 256;
 
@@ -704,26 +704,26 @@ static void move_player()
 
 	//Deceleration and acceleration
 	if (pl->xvel > 0 && pl->acc <= 0) {
-		pl->xvel -= pl->dec / STEPS_PER_SECOND;
+		pl->xvel -= pl->dec;
 		if (pl->xvel <= 0) pl->xvel = 0;
 	} else if (pl->xvel < 0 && pl->acc >= 0) {
-		pl->xvel += pl->dec / STEPS_PER_SECOND;
+		pl->xvel += pl->dec;
 		if (pl->xvel >= 0) pl->xvel = 0;
 	} else {
-		pl->xvel += pl->acc / STEPS_PER_SECOND;
+		pl->xvel += pl->acc;
 
 		//Limit velocity
-		if (pl->xvel < -90) pl->xvel = -90;
-		if (pl->xvel > 210) pl->xvel = 210;
+		if (pl->xvel < -PXS_90) pl->xvel = -PXS_90;
+		if (pl->xvel > PXS_210) pl->xvel = PXS_210;
 	}
 
 	//Gravity
-	pl->yvel += pl->grav / STEPS_PER_SECOND;
-	if (pl->yvel > 300) pl->yvel = 300; //Limit velocity
+	pl->yvel += pl->grav;
+	if (pl->yvel > PXS_300) pl->yvel = PXS_300; //Limit velocity
 
 	//Update position
-	pl->x += pl->xvel / STEPS_PER_SECOND;
-	pl->y += pl->yvel / STEPS_PER_SECOND;
+	pl->x += pl->xvel;
+	pl->y += pl->yvel;
 
 	//Update position relative to the rope if grabbing one
 	if (pl->state == PLAYER_STATE_GRABROPE) {
@@ -877,7 +877,7 @@ static void handle_solids()
 					limit = top;
 				}
 			} else {
-				if (sol->type == SOL_PASSAGEWAY_EXIT && pl->yvel < -162) {
+				if (sol->type == SOL_PASSAGEWAY_EXIT && pl->yvel < -PXS_162) {
 					//Skip passageway exit solids if the player character is
 					//moving upwards at a high enough velocity, as when hitting
 					//a spring
@@ -952,7 +952,7 @@ static void handle_passageways()
 			//Check if the player character is opening the passageway exit, but
 			//only if moving upwards at a high enough velocity, as is the case 
 			//when hitting a spring
-			if (pl->yvel < -162 && pl_top < FLOOR_Y + 8) {
+			if (pl->yvel < -PXS_162 && pl_top < FLOOR_Y + 8) {
 				int  pw_bit = (1 << ctx.cur_passageway);
 				bool exit_opened = false;
 
@@ -1104,9 +1104,9 @@ static void handle_player_interactions()
 		//Make peel move
 		moving_peel->x = ctx.banana_peels[i].x;
 		moving_peel->y = ctx.banana_peels[i].y;
-		moving_peel->xvel = 150;
-		moving_peel->yvel = -204;
-		moving_peel->grav = 504;
+		moving_peel->xvel = PXS_150;
+		moving_peel->yvel = -PXS_204;
+		moving_peel->grav = PXSS_504;
 
 		//For the destination Y position, use a value below the limit,
 		//which is 400
@@ -1139,7 +1139,7 @@ static void handle_player_interactions()
 
 		if (ctx.gushes[i].is_crack) {
 			ctx.gushes[i].y = GUSH_INITIAL_Y + 34;
-			ctx.gushes[i].yvel = -144;
+			ctx.gushes[i].yvel = -PXS_144;
 			ctx.gushes[i].ydest = data_gush_move_pattern_2[1];
 			ctx.gushes[i].is_crack = false;
 
@@ -1166,7 +1166,7 @@ static void handle_player_interactions()
 		if (pl_top    > spring_bottom) continue;
 
 		if (pl->yvel >= 0) {
-			pl->yvel = -246;
+			pl->yvel = -PXS_246;
 			ctx.hit_spring = i;
 
 			start_animation(ANIM_HIT_SPRING);
@@ -1200,7 +1200,7 @@ static void handle_player_interactions()
 		ctx.grabbed_rope.x     = rope_x;
 		ctx.grabbed_rope.xmin  = rope_x;
 		ctx.grabbed_rope.xmax  = rope_x + 352;
-		ctx.grabbed_rope.xvel  = 258;
+		ctx.grabbed_rope.xvel  = PXS_258;
 		ctx.grabbed_rope.index = i;
 
 		//No more interactions to check
@@ -1223,12 +1223,12 @@ static void handle_triggers()
 
 		if (tr->what == TRIGGER_HEN) {
 			ctx.hen.x = tr->x - (VSCREEN_MAX_WIDTH / 2) - 32;
-			ctx.hen.xvel = 360;
+			ctx.hen.xvel = PXS_360;
 			ctx.hen.acc = 0;
 			start_animation(ANIM_HEN);
 		} else { //If not a hen, then trigger a passing car
 			ctx.car.x = tr->x - (VSCREEN_MAX_WIDTH / 2) - 128;
-			ctx.car.xvel = 1200;
+			ctx.car.xvel = PXS_1200;
 			ctx.car.type = tr->what;
 			ctx.car.threw_peel = false;
 			ctx.car.peel_throw_x = tr->x + 72;
@@ -1248,14 +1248,14 @@ static void do_player_state_specifics()
 	if (pl->state == PLAYER_STATE_NORMAL) {
 		pl->acc = 0;
 		if (input_right) {
-			pl->acc = 216;
+			pl->acc = PXSS_216;
 		} else if (input_left) {
-			pl->acc = -216;
+			pl->acc = -PXSS_216;
 		}
 
 		//Jump
 		if (pl->on_floor && jump_timeout > 0) {
-			pl->yvel = -156;
+			pl->yvel = -PXS_156;
 			jump_timeout = 0;
 		}
 
@@ -1385,34 +1385,34 @@ static void handle_player_state_change()
 
 	switch (pl->state) {
 		case PLAYER_STATE_NORMAL:
-			pl->dec = 252;
-			pl->grav = 234;
+			pl->dec = PXSS_252;
+			pl->grav = PXSS_234;
 			break;
 
 		case PLAYER_STATE_SLIP:
-			pl->xvel = -12;
-			pl->yvel = -24;
+			pl->xvel = -PXS_12;
+			pl->yvel = -PXS_24;
 			pl->height = PLAYER_HEIGHT_SLIP;
 			pl->anim_type = PLAYER_ANIM_SLIP;
 			break;
 
 		case PLAYER_STATE_GETUP:
 			pl->xvel = 0;
-			pl->yvel = -120;
+			pl->yvel = -PXS_120;
 			pl->height = PLAYER_HEIGHT_SLIP;
 			pl->anim_type = PLAYER_ANIM_SLIPREV;
 			break;
 
 		case PLAYER_STATE_THROWBACK:
-			pl->xvel = -102;
-			pl->yvel = -144;
+			pl->xvel = -PXS_102;
+			pl->yvel = -PXS_144;
 			pl->anim_type = PLAYER_ANIM_THROWBACK;
 			break;
 
 		case PLAYER_STATE_GRABROPE:
 			pl->grav = 0;
 			pl->xvel = 0;
-			pl->yvel = 120;
+			pl->yvel = PXS_120;
 			pl->anim_type = PLAYER_ANIM_GRABROPE;
 			break;
 
@@ -1440,7 +1440,7 @@ static void move_camera()
 
 	//Horizontal camera movement
 	if (cam->xvel != 0) {
-		cam->x += cam->xvel / STEPS_PER_SECOND;
+		cam->x += cam->xvel;
 
 		if (cam->xvel > 0 && cam->x >= cam->xdest) {
 			cam->x = cam->xdest;
@@ -1453,7 +1453,7 @@ static void move_camera()
 
 	//Vertical camera movement
 	if (cam->yvel != 0) {
-		cam->y += cam->yvel / STEPS_PER_SECOND;
+		cam->y += cam->yvel;
 		if (cam->yvel < 0 && cam->y <= 0) {
 			cam->y = 0;
 			cam->yvel = 0;
@@ -1562,8 +1562,8 @@ static void update_animations()
 	ctx.anims[ANIM_BUS_WHEELS].running = false;
 	if (ctx.bus.xvel > 0) {
 		int max_delay = SECS_01;
-		if (ctx.bus.xvel > 84)  max_delay = SECS_005;
-		if (ctx.bus.xvel > 132) max_delay = SECS_002;
+		if (ctx.bus.xvel > PXS_84)  max_delay = SECS_005;
+		if (ctx.bus.xvel > PXS_132) max_delay = SECS_002;
 
 		ctx.anims[ANIM_BUS_WHEELS].running = true;
 		ctx.anims[ANIM_BUS_WHEELS].max_delay = max_delay;
@@ -1603,10 +1603,10 @@ static void update_animations()
 //Moves the arrows indicating that a crate is pushable
 static void move_push_arrow()
 {
-	ctx.push_arrow.xoffs += ctx.push_arrow.xvel / STEPS_PER_SECOND;
+	ctx.push_arrow.xoffs += ctx.push_arrow.xvel;
 	if (ctx.push_arrow.xoffs >= 8) {
 		ctx.push_arrow.xoffs = 8;
-		ctx.push_arrow.xvel = -30;
+		ctx.push_arrow.xvel = -PXS_30;
 	}
 	if (ctx.push_arrow.xvel < 0 && ctx.push_arrow.xoffs <= 0) {
 		ctx.push_arrow.xoffs = 0;
@@ -1618,7 +1618,7 @@ static void move_push_arrow()
 		ctx.push_arrow.delay = 0;
 
 		if (ctx.push_arrow.xoffs == 0) {
-			ctx.push_arrow.xvel = 30;
+			ctx.push_arrow.xvel = PXS_30;
 			ctx.push_arrow.delay = SECS_1;
 		}
 	}
@@ -1732,8 +1732,8 @@ static void update_sequence()
 
 		case 11:
 			start_animation(ANIM_BUS_DOOR_REAR);
-			bus->acc = 252;
-			bus->xvel = 6;
+			bus->acc = PXSS_252;
+			bus->xvel = PXS_6;
 			ctx.sequence_delay = SECS_2;
 			ctx.sequence_step = SEQ_NORMAL_PLAY_START;
 			break;
@@ -1744,8 +1744,8 @@ static void update_sequence()
 			//Bus leaves while closing the front door
 			ctx.anims[ANIM_BUS_DOOR_FRONT].reverse = true;
 			start_animation(ANIM_BUS_DOOR_FRONT);
-			bus->acc = 252;
-			bus->xvel = 6;
+			bus->acc = PXSS_252;
+			bus->xvel = PXS_6;
 			ctx.sequence_delay = SECS_2;
 			ctx.sequence_step++;
 			break;
@@ -1821,9 +1821,9 @@ static void update_sequence()
 					//A banana peel is thrown from the right side of the screen
 					thrown_peel->x = level_size_pixels;
 					thrown_peel->y = BUS_Y + 72;
-					thrown_peel->xvel = -510;
-					thrown_peel->yvel = 204;
-					thrown_peel->grav = 504;
+					thrown_peel->xvel = -PXS_510;
+					thrown_peel->yvel = PXS_204;
+					thrown_peel->grav = PXSS_504;
 					thrown_peel->xdest = (int)bus->x + 345;
 					thrown_peel->ydest = 256;
 					ctx.sequence_step++;
@@ -1834,7 +1834,7 @@ static void update_sequence()
 					bird->type = COBJ_BIRD;
 					bird->x = level_size_pixels - 584;
 					bird->y = 120;
-					bird->xvel = 300;
+					bird->xvel = PXS_300;
 					bird_anim->running = true;
 					bird_anim->frame = 0;
 					bird_anim->num_frames = 4;
@@ -1942,7 +1942,7 @@ static void update_sequence()
 			bearded_man->type = COBJ_BEARDED_MAN_WALK;
 			bearded_man->x = ctx.level_size_pixels;
 			bearded_man->y = 203;
-			bearded_man->xvel = -150;
+			bearded_man->xvel = -PXS_150;
 			bearded_man_anim->running = true;
 			bearded_man_anim->frame = 0;
 			bearded_man_anim->num_frames = 6;
@@ -1956,7 +1956,7 @@ static void update_sequence()
 			if (bearded_man->x <= bus->x + 380) {
 				//Bearded man decelerates
 				bearded_man->x = bus->x + 380;
-				bearded_man->acc = 252;
+				bearded_man->acc = PXSS_252;
 				ctx.sequence_step++;
 			}
 			break;
@@ -1980,8 +1980,8 @@ static void update_sequence()
 		case 77:
 			//Bearded man jumps into the bus
 			bearded_man->type = COBJ_BEARDED_MAN_JUMP;
-			bearded_man->yvel = -156;
-			bearded_man->grav = 234;
+			bearded_man->yvel = -PXS_156;
+			bearded_man->grav = PXSS_234;
 			ctx.sequence_step++;
 			break;
 
@@ -2065,7 +2065,7 @@ static void update_sequence()
 				dung->type = COBJ_DUNG;
 				dung->x = bus->x + 354;
 				dung->y = bird->y;
-				dung->yvel = 252;
+				dung->yvel = PXS_252;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2146,8 +2146,8 @@ static void update_sequence()
 		case 101:
 			//Bus leaves before the player character can enter it
 			start_animation(ANIM_BUS_DOOR_FRONT);
-			bus->acc = 252;
-			bus->xvel = 6;
+			bus->acc = PXSS_252;
+			bus->xvel = PXS_6;
 			ctx.sequence_step++;
 			break;
 
@@ -2160,8 +2160,8 @@ static void update_sequence()
 				cutscene_player->type = COBJ_PLAYER_RUN;
 				cutscene_player->x = pl->x;
 				cutscene_player->y = pl->y;
-				cutscene_player->xvel = 126;
-				cutscene_player->acc = 504;
+				cutscene_player->xvel = PXS_126;
+				cutscene_player->acc = PXSS_504;
 				cutscene_player_anim->running = true;
 				cutscene_player_anim->num_frames = 4;
 				cutscene_player_anim->loop = true;
@@ -2239,7 +2239,7 @@ static void update_sequence()
 
 		case 112:
 			//Traffic jam starts moving
-			bus->xvel = 72;
+			bus->xvel = PXS_72;
 			ctx.anims[ANIM_CAR_WHEELS].delay = SECS_01;
 			ctx.anims[ANIM_CAR_WHEELS].max_delay = SECS_01;
 			start_animation(ANIM_CAR_WHEELS);
@@ -2264,7 +2264,7 @@ static void update_sequence()
 			cutscene_player->type = COBJ_PLAYER_RUN;
 			cutscene_player->x = 744;
 			cutscene_player->y = 204;
-			cutscene_player->xvel = 210;
+			cutscene_player->xvel = PXS_210;
 			cutscene_player_anim->running = true;
 			cutscene_player_anim->num_frames = 4;
 			cutscene_player_anim->loop = true;
@@ -2283,13 +2283,13 @@ static void update_sequence()
 			if (cutscene_player->x >= 1128) {
 				//Player character decelerates
 				cutscene_player->x = 1128;
-				cutscene_player->acc = -252;
+				cutscene_player->acc = -PXSS_252;
 				ctx.sequence_step++;
 			}
 			break;
 
 		case 116:
-			if (cutscene_player->xvel <= 180) {
+			if (cutscene_player->xvel <= PXS_180) {
 				if (cutscene_player->type == COBJ_PLAYER_RUN) {
 					cutscene_player->type = COBJ_PLAYER_WALK;
 					cutscene_player->x += 8;
@@ -2310,7 +2310,7 @@ static void update_sequence()
 
 		case 117:
 			//Traffic jam starts moving
-			bus->xvel = 72;
+			bus->xvel = PXS_72;
 			start_animation(ANIM_CAR_WHEELS);
 			ctx.sequence_step++;
 			break;
@@ -2330,7 +2330,7 @@ static void update_sequence()
 		case 119:
 			//Hen appears from the left side of the screen
 			ctx.hen.x = 760;
-			ctx.hen.xvel = 360;
+			ctx.hen.xvel = PXS_360;
 			start_animation(ANIM_HEN);
 			ctx.sequence_step++;
 			break;
@@ -2339,7 +2339,7 @@ static void update_sequence()
 			if (ctx.hen.x >= 944) {
 				//Hen decelerates
 				ctx.hen.x = 944;
-				ctx.hen.acc = -252;
+				ctx.hen.acc = -PXSS_252;
 				ctx.sequence_step++;
 			}
 			break;
@@ -2365,7 +2365,7 @@ static void update_sequence()
 
 		case 122:
 			//Traffic jam starts moving
-			bus->xvel = 72;
+			bus->xvel = PXS_72;
 			start_animation(ANIM_CAR_WHEELS);
 			ctx.sequence_step++;
 			break;

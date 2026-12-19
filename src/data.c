@@ -274,17 +274,17 @@ const int data_cutscene_object_sprites[] = {
 //
 //The value zero indicates the end of the pattern
 const int data_gush_move_pattern_1[] = {
-	-60, 224, 60, 232,
-	-60, 224, 60, 232,
-	-60, 224, 60, 232,
-	-60, 224, 60, 232,
-	-60, 224, 60, 232,
-	-144, 200, 144, 232,
+	-PXS_60,  224, PXS_60,  232,
+	-PXS_60,  224, PXS_60,  232,
+	-PXS_60,  224, PXS_60,  232,
+	-PXS_60,  224, PXS_60,  232,
+	-PXS_60,  224, PXS_60,  232,
+	-PXS_144, 200, PXS_144, 232,
 	0,
 };
 
 const int data_gush_move_pattern_2[] = {
-	-60, 216, 60, 224,
+	-PXS_60,  216, PXS_60,  224,
 	0,
 };
 

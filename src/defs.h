@@ -118,19 +118,62 @@ enum {
 
 
 //==========================================================================
-// Constants: time intervals
+// Constants: values depending on the steps per second
 //
 
-#define SECS_002 (0.02f * STEPS_PER_SECOND)
-#define SECS_005 (0.05f * STEPS_PER_SECOND)
-#define SECS_01  (0.1f  * STEPS_PER_SECOND)
-#define SECS_02  (0.2f  * STEPS_PER_SECOND)
-#define SECS_05  (0.5f  * STEPS_PER_SECOND)
-#define SECS_07  (0.7f  * STEPS_PER_SECOND)
-#define SECS_1   (1.0f  * STEPS_PER_SECOND)
-#define SECS_2   (2.0f  * STEPS_PER_SECOND)
-#define SECS_3   (3.0f  * STEPS_PER_SECOND)
-#define SECS_4   (4.0f  * STEPS_PER_SECOND)
+//Time intervals (seconds)
+#define SECS_002 (0.02f   * STEPS_PER_SECOND)
+#define SECS_005 (0.05f   * STEPS_PER_SECOND)
+#define SECS_01  (0.1f    * STEPS_PER_SECOND)
+#define SECS_02  (0.2f    * STEPS_PER_SECOND)
+#define SECS_05  (0.5f    * STEPS_PER_SECOND)
+#define SECS_07  (0.7f    * STEPS_PER_SECOND)
+#define SECS_1   (1.0f    * STEPS_PER_SECOND)
+#define SECS_2   (2.0f    * STEPS_PER_SECOND)
+#define SECS_3   (3.0f    * STEPS_PER_SECOND)
+#define SECS_4   (4.0f    * STEPS_PER_SECOND)
+
+//Velocities (pixels per second)
+#define PXS_6    (6.0f    / STEPS_PER_SECOND)
+#define PXS_12   (12.0f   / STEPS_PER_SECOND)
+#define PXS_15   (15.0f   / STEPS_PER_SECOND)
+#define PXS_24   (24.0f   / STEPS_PER_SECOND)
+#define PXS_30   (30.0f   / STEPS_PER_SECOND)
+#define PXS_60   (60.0f   / STEPS_PER_SECOND)
+#define PXS_72   (72.0f   / STEPS_PER_SECOND)
+#define PXS_84   (84.0f   / STEPS_PER_SECOND)
+#define PXS_90   (90.0f   / STEPS_PER_SECOND)
+#define PXS_102  (102.0f  / STEPS_PER_SECOND)
+#define PXS_120  (120.0f  / STEPS_PER_SECOND)
+#define PXS_126  (126.0f  / STEPS_PER_SECOND)
+#define PXS_132  (132.0f  / STEPS_PER_SECOND)
+#define PXS_144  (144.0f  / STEPS_PER_SECOND)
+#define PXS_150  (150.0f  / STEPS_PER_SECOND)
+#define PXS_156  (156.0f  / STEPS_PER_SECOND)
+#define PXS_162  (162.0f  / STEPS_PER_SECOND)
+#define PXS_180  (180.0f  / STEPS_PER_SECOND)
+#define PXS_192  (192.0f  / STEPS_PER_SECOND)
+#define PXS_204  (204.0f  / STEPS_PER_SECOND)
+#define PXS_210  (210.0f  / STEPS_PER_SECOND)
+#define PXS_246  (246.0f  / STEPS_PER_SECOND)
+#define PXS_252  (252.0f  / STEPS_PER_SECOND)
+#define PXS_258  (258.0f  / STEPS_PER_SECOND)
+#define PXS_300  (300.0f  / STEPS_PER_SECOND)
+#define PXS_360  (360.0f  / STEPS_PER_SECOND)
+#define PXS_408  (408.0f  / STEPS_PER_SECOND)
+#define PXS_510  (510.0f  / STEPS_PER_SECOND)
+#define PXS_720  (720.0f  / STEPS_PER_SECOND)
+#define PXS_1200 (1200.0f / STEPS_PER_SECOND)
+
+//Used for accelerations
+#define STEPS_PER_SECOND_SQUARED (STEPS_PER_SECOND * STEPS_PER_SECOND)
+
+//Accelerations (pixels per second squared)
+#define PXSS_198 (198.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_216 (216.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_234 (234.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_252 (252.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_504 (504.0f / STEPS_PER_SECOND_SQUARED)
 
 
 
@@ -599,8 +642,8 @@ enum {
 #define HEN_Y 224
 
 //Camera velocity
-#define CAMERA_XVEL 720
-#define CAMERA_YVEL 408
+#define CAMERA_XVEL PXS_720
+#define CAMERA_YVEL PXS_408
 
 //Animations
 enum {

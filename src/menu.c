@@ -83,7 +83,7 @@ static void position_items_center(int first_item, int last_item, bool vertical,
 		int pos_diff, int offset_y);
 static void set_item(int item, int width, int height,
 		int target_up, int target_down, int target_left, int target_right,
-		int icon_sprite);
+		int icon);
 static void set_item_value(int item, int type, int value);
 static void set_text(const char* text);
 static void append_text(const char* text);
@@ -365,14 +365,14 @@ void menu_adapt_to_screen_size()
 
 	//Set the size of the return icon
 	for (i = 0; i < ctx.num_items; i++) {
-		int icon_sprite = ctx.items[i].icon_sprite;
+		int icon = ctx.items[i].icon;
 
-		if (icon_sprite == SPR_MENU_RETURN || icon_sprite == SPR_MENU_RETURN_SMALL) {
+		if (icon == MENUICON_RETURN || icon == MENUICON_RETURN_SMALL) {
 			if (vscreen_height <= 192) {
-				ctx.items[i].icon_sprite = SPR_MENU_RETURN_SMALL;
+				ctx.items[i].icon = MENUICON_RETURN_SMALL;
 				ctx.items[i].height = 3;
 			} else {
-				ctx.items[i].icon_sprite = SPR_MENU_RETURN;
+				ctx.items[i].icon = MENUICON_RETURN;
 				ctx.items[i].height = 5;
 			}
 		}
@@ -520,13 +520,13 @@ void menu_adapt_to_screen_size()
 //Decides whether to show the "enable audio" or "disable audio" icon
 static void update_audio_icon()
 {
-	int spr = config->audio_enabled ? SPR_MENU_AUDIO_ON : SPR_MENU_AUDIO_OFF;
+	int spr = config->audio_enabled ? MENUICON_AUDIO_ON : MENUICON_AUDIO_OFF;
 	int type = ctx.stack[ctx.stack_size - 1].type;
 
 	if (type == MENU_MAIN) {
-		ctx.items[5].icon_sprite = spr;
+		ctx.items[5].icon = spr;
 	} else if (type == MENU_PAUSE) {
-		ctx.items[4].icon_sprite = spr;
+		ctx.items[4].icon = spr;
 	}
 }
 
@@ -1059,7 +1059,7 @@ static void load_menu(int menu_type)
 		it->caption = "";
 		it->value_type = VALUE_NONE;
 		it->value = 0;
-		it->icon_sprite = SPR_NULL;
+		it->icon = MENUICON_NONE;
 		it->disabled = false;
 		it->hidden = false;
 	}
@@ -1067,12 +1067,12 @@ static void load_menu(int menu_type)
 	//Load items
 	switch (menu_type) {
 		case MENU_MAIN:
-			set_item(0, 12,  5,  5, -2,  5,  1, SPR_MENU_PLAY);
-			set_item(1,  5,  5,  0,  5,  0,  2, SPR_MENU_JUKEBOX);
-			set_item(2,  5,  5,  0,  5,  1,  3, SPR_MENU_SETTINGS);
-			set_item(3,  5,  5,  0,  5,  2,  4, SPR_MENU_ABOUT);
-			set_item(4,  5,  5,  0,  5,  3,  5, SPR_MENU_QUIT);
-			set_item(5,  5,  5, -2,  0,  4,  0, SPR_MENU_AUDIO_ON);
+			set_item(0, 12,  5,  5, -2,  5,  1, MENUICON_PLAY);
+			set_item(1,  5,  5,  0,  5,  0,  2, MENUICON_JUKEBOX);
+			set_item(2,  5,  5,  0,  5,  1,  3, MENUICON_SETTINGS);
+			set_item(3,  5,  5,  0,  5,  2,  4, MENUICON_ABOUT);
+			set_item(4,  5,  5,  0,  5,  3,  5, MENUICON_QUIT);
+			set_item(5,  5,  5, -2,  0,  4,  0, MENUICON_AUDIO_ON);
 			ctx.num_items = 6;
 			set_item_position(0, ALIGN_CENTER, 0, -2); //Play
 			position_items_center(1, 4, false, 7, 5);
@@ -1080,10 +1080,10 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_DIFFICULTY:
-			set_item(0,  8,  5,  3,  3,  3,  1, SPR_NULL);
-			set_item(1,  8,  5,  3,  3,  0,  2, SPR_NULL);
-			set_item(2,  8,  5,  3,  3,  1,  3, SPR_NULL);
-			set_item(3,  5,  5, -2, -2,  2,  0, SPR_MENU_RETURN);
+			set_item(0,  8,  5,  3,  3,  3,  1, MENUICON_NONE);
+			set_item(1,  8,  5,  3,  3,  0,  2, MENUICON_NONE);
+			set_item(2,  8,  5,  3,  3,  1,  3, MENUICON_NONE);
+			set_item(3,  5,  5, -2, -2,  2,  0, MENUICON_RETURN);
 			ctx.num_items = 4;
 			position_items_center(0, 2, false, 10, 0);
 			set_item_position(3, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1093,33 +1093,33 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_LEVEL:
-			set_item(0,  5,  6,  5,  5,  5,  1, SPR_MENU_1);
-			set_item(1,  5,  6,  5,  5,  0,  2, SPR_MENU_2);
-			set_item(2,  5,  6,  5,  5,  1,  3, SPR_MENU_3);
-			set_item(3,  5,  6,  5,  5,  2,  4, SPR_MENU_4);
-			set_item(4,  5,  6,  5,  5,  3,  5, SPR_MENU_5);
-			set_item(5,  5,  5, -2, -2,  4,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  6,  5,  5,  5,  1, MENUICON_1);
+			set_item(1,  5,  6,  5,  5,  0,  2, MENUICON_2);
+			set_item(2,  5,  6,  5,  5,  1,  3, MENUICON_3);
+			set_item(3,  5,  6,  5,  5,  2,  4, MENUICON_4);
+			set_item(4,  5,  6,  5,  5,  3,  5, MENUICON_5);
+			set_item(5,  5,  5, -2, -2,  4,  0, MENUICON_RETURN);
 			ctx.num_items = 6;
 			position_items_center(0, 4, false, 6, 0);
 			set_item_position(5, ALIGN_TOPLEFT, 1, 1); //Return
 			break;
 
 		case MENU_JUKEBOX:
-			set_item(0,  5,  6,  4,  4,  4,  1, SPR_MENU_1);
-			set_item(1,  5,  6,  4,  4,  0,  2, SPR_MENU_2);
-			set_item(2,  5,  6,  4,  4,  1,  3, SPR_MENU_3);
-			set_item(3,  5,  6,  4,  4,  2,  4, SPR_MENU_4);
-			set_item(4,  5,  5, -2, -2,  3,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  6,  4,  4,  4,  1, MENUICON_1);
+			set_item(1,  5,  6,  4,  4,  0,  2, MENUICON_2);
+			set_item(2,  5,  6,  4,  4,  1,  3, MENUICON_3);
+			set_item(3,  5,  6,  4,  4,  2,  4, MENUICON_4);
+			set_item(4,  5,  5, -2, -2,  3,  0, MENUICON_RETURN);
 			ctx.num_items = 5;
 			position_items_center(0, 3, false, 6, 0);
 			set_item_position(4, ALIGN_TOPLEFT, 1, 1); //Return
 			break;
 
 		case MENU_SETTINGS:
-			set_item(0, 26,  3,  3,  1,  3,  3, SPR_NULL);
-			set_item(1, 26,  3,  0,  2,  3,  3, SPR_NULL);
-			set_item(2, 26,  3,  1,  3,  3,  3, SPR_NULL);
-			set_item(3,  5,  5,  2,  0, -2, -2, SPR_MENU_RETURN);
+			set_item(0, 26,  3,  3,  1,  3,  3, MENUICON_NONE);
+			set_item(1, 26,  3,  0,  2,  3,  3, MENUICON_NONE);
+			set_item(2, 26,  3,  1,  3,  3,  3, MENUICON_NONE);
+			set_item(3,  5,  5,  2,  0, -2, -2, MENUICON_RETURN);
 			ctx.num_items = 4;
 			position_items_center(0, 2, true, 4, 0);
 			set_item_position(3, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1129,11 +1129,11 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_DISPLAY_SETTINGS:
-			set_item(0, 26,  3,  4,  1,  4,  4, SPR_NULL);
-			set_item(1, 26,  3,  0,  2,  4,  4, SPR_NULL);
-			set_item(2, 26,  3,  1,  3,  4,  4, SPR_NULL);
-			set_item(3, 26,  3,  2,  4,  4,  4, SPR_NULL);
-			set_item(4,  5,  5,  3,  0, -2, -2, SPR_MENU_RETURN);
+			set_item(0, 26,  3,  4,  1,  4,  4, MENUICON_NONE);
+			set_item(1, 26,  3,  0,  2,  4,  4, MENUICON_NONE);
+			set_item(2, 26,  3,  1,  3,  4,  4, MENUICON_NONE);
+			set_item(3, 26,  3,  2,  4,  4,  4, MENUICON_NONE);
+			set_item(4,  5,  5,  3,  0, -2, -2, MENUICON_RETURN);
 			ctx.num_items = 5;
 			position_items_center(0, 3, true, 4, 0);
 			set_item_position(4, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1144,10 +1144,10 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_WINDOW_SCALE:
-			set_item(0, 16,  3,  3,  1,  3,  3, SPR_NULL);
-			set_item(1, 16,  3,  0,  2,  3,  3, SPR_NULL);
-			set_item(2, 16,  3,  1,  3,  3,  3, SPR_NULL);
-			set_item(3,  5,  5,  2,  0, -2, -2, SPR_MENU_RETURN);
+			set_item(0, 16,  3,  3,  1,  3,  3, MENUICON_NONE);
+			set_item(1, 16,  3,  0,  2,  3,  3, MENUICON_NONE);
+			set_item(2, 16,  3,  1,  3,  3,  3, MENUICON_NONE);
+			set_item(3,  5,  5,  2,  0, -2, -2, MENUICON_RETURN);
 			ctx.num_items = 4;
 			position_items_center(0, 2, true, 4, 0);
 			set_item_position(3, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1157,10 +1157,10 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_VSCREEN_SIZE:
-			set_item(0, 26,  3,  3,  1,  3,  3, SPR_NULL);
-			set_item(1, 26,  3,  0,  2,  3,  3, SPR_NULL);
-			set_item(2, 26,  3,  1,  3,  3,  3, SPR_NULL);
-			set_item(3,  5,  5,  2,  0, -2, -2, SPR_MENU_RETURN);
+			set_item(0, 26,  3,  3,  1,  3,  3, MENUICON_NONE);
+			set_item(1, 26,  3,  0,  2,  3,  3, MENUICON_NONE);
+			set_item(2, 26,  3,  1,  3,  3,  3, MENUICON_NONE);
+			set_item(3,  5,  5,  2,  0, -2, -2, MENUICON_RETURN);
 			ctx.num_items = 4;
 			position_items_center(0, 2, true, 4, 0);
 			set_item_position(3, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1170,12 +1170,12 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_VSCREEN_WIDTH:
-			set_item(0,  5,  3,  5,  5,  4,  1, SPR_NULL);
-			set_item(1,  5,  3,  5,  5,  0,  2, SPR_NULL);
-			set_item(2,  5,  3,  5,  5,  1,  3, SPR_NULL);
-			set_item(3,  5,  3,  5,  5,  2,  4, SPR_NULL);
-			set_item(4,  5,  3,  5,  5,  3,  5, SPR_NULL);
-			set_item(5,  5,  5, -2, -2,  3,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  3,  5,  5,  4,  1, MENUICON_NONE);
+			set_item(1,  5,  3,  5,  5,  0,  2, MENUICON_NONE);
+			set_item(2,  5,  3,  5,  5,  1,  3, MENUICON_NONE);
+			set_item(3,  5,  3,  5,  5,  2,  4, MENUICON_NONE);
+			set_item(4,  5,  3,  5,  5,  3,  5, MENUICON_NONE);
+			set_item(5,  5,  5, -2, -2,  3,  0, MENUICON_RETURN);
 			ctx.num_items = 6;
 			position_items_center(0, 4, false, 6, 0);
 			set_item_position(5, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1190,12 +1190,12 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_VSCREEN_HEIGHT:
-			set_item(0,  5,  3,  5,  5,  5,  1, SPR_NULL);
-			set_item(1,  5,  3,  5,  5,  0,  2, SPR_NULL);
-			set_item(2,  5,  3,  5,  5,  1,  3, SPR_NULL);
-			set_item(3,  5,  3,  5,  5,  2,  4, SPR_NULL);
-			set_item(4,  5,  3,  5,  5,  3,  5, SPR_NULL);
-			set_item(5,  5,  5, -2, -2,  4,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  3,  5,  5,  5,  1, MENUICON_NONE);
+			set_item(1,  5,  3,  5,  5,  0,  2, MENUICON_NONE);
+			set_item(2,  5,  3,  5,  5,  1,  3, MENUICON_NONE);
+			set_item(3,  5,  3,  5,  5,  2,  4, MENUICON_NONE);
+			set_item(4,  5,  3,  5,  5,  3,  5, MENUICON_NONE);
+			set_item(5,  5,  5, -2, -2,  4,  0, MENUICON_RETURN);
 			ctx.num_items = 6;
 			position_items_center(0, 4, false, 6, 0);
 			set_item_position(5, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1210,10 +1210,10 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_AUDIO_SETTINGS:
-			set_item(0, 26,  3,  3,  1,  3,  3, SPR_NULL);
-			set_item(1, 26,  3,  0,  2,  3,  3, SPR_NULL);
-			set_item(2, 26,  3,  1,  3,  3,  3, SPR_NULL);
-			set_item(3,  5,  5,  2,  0, -2, -2, SPR_MENU_RETURN);
+			set_item(0, 26,  3,  3,  1,  3,  3, MENUICON_NONE);
+			set_item(1, 26,  3,  0,  2,  3,  3, MENUICON_NONE);
+			set_item(2, 26,  3,  1,  3,  3,  3, MENUICON_NONE);
+			set_item(3,  5,  5,  2,  0, -2, -2, MENUICON_RETURN);
 			ctx.num_items = 4;
 			position_items_center(0, 2, true, 4, 0);
 			set_item_position(3, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1223,8 +1223,8 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_ABOUT:
-			set_item(0, 16,  3,  1,  1,  1,  1, SPR_NULL);
-			set_item(1,  5,  5,  0,  0,  0,  0, SPR_MENU_RETURN);
+			set_item(0, 16,  3,  1,  1,  1,  1, MENUICON_NONE);
+			set_item(1,  5,  5,  0,  0,  0,  0, MENUICON_RETURN);
 			ctx.num_items = 2;
 			set_item_position(0, ALIGN_CENTER, 0, 14); //Credits
 			set_item_position(1, ALIGN_TOPLEFT, 1, 1); //Return
@@ -1232,17 +1232,17 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_CREDITS:
-			set_item(0,  5,  5,  0,  0,  0,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  5,  0,  0,  0,  0, MENUICON_RETURN);
 			ctx.num_items = 1;
 			set_item_position(0, ALIGN_TOPLEFT, 1, 1); //Return
 			break;
 
 		case MENU_PAUSE:
-			set_item(0, 12,  5,  4, -2,  4,  1, SPR_MENU_PLAY);
-			set_item(1,  5,  5,  0,  4,  0,  2, SPR_MENU_TRYAGAIN);
-			set_item(2,  5,  5,  0,  4,  1,  3, SPR_MENU_SETTINGS);
-			set_item(3,  5,  5,  0,  4,  2,  4, SPR_MENU_QUIT);
-			set_item(4,  5,  5, -2,  0,  3,  0, SPR_MENU_AUDIO_ON);
+			set_item(0, 12,  5,  4, -2,  4,  1, MENUICON_PLAY);
+			set_item(1,  5,  5,  0,  4,  0,  2, MENUICON_TRYAGAIN);
+			set_item(2,  5,  5,  0,  4,  1,  3, MENUICON_SETTINGS);
+			set_item(3,  5,  5,  0,  4,  2,  4, MENUICON_QUIT);
+			set_item(4,  5,  5, -2,  0,  3,  0, MENUICON_AUDIO_ON);
 			ctx.num_items = 5;
 			set_item_position(0, ALIGN_CENTER, 0, -4); //Play
 			position_items_center(1, 3, false, 7, 3);
@@ -1250,32 +1250,32 @@ static void load_menu(int menu_type)
 			break;
 
 		case MENU_TRYAGAIN_PAUSE:
-			set_item(0,  5,  5,  2,  2,  2,  1, SPR_MENU_CONFIRM);
-			set_item(1,  5,  5,  2,  2,  0,  2, SPR_MENU_CANCEL);
-			set_item(2,  5,  5, -2, -2,  1,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  5,  2,  2,  2,  1, MENUICON_CONFIRM);
+			set_item(1,  5,  5,  2,  2,  0,  2, MENUICON_CANCEL);
+			set_item(2,  5,  5, -2, -2,  1,  0, MENUICON_RETURN);
 			ctx.num_items = 3;
 			position_items_center(0, 1, false, 9, 4);
 			set_item_position(2, ALIGN_TOPLEFT, 1, 1); //Return
 			break;
 
 		case MENU_TRYAGAIN_TIMEUP:
-			set_item(0,  5,  5,  1,  1,  1,  1, SPR_MENU_CONFIRM);
-			set_item(1,  5,  5,  0,  0,  0,  0, SPR_MENU_CANCEL);
+			set_item(0,  5,  5,  1,  1,  1,  1, MENUICON_CONFIRM);
+			set_item(1,  5,  5,  0,  0,  0,  0, MENUICON_CANCEL);
 			ctx.num_items = 2;
 			position_items_center(0, 1, false, 9, 4);
 			break;
 
 		case MENU_QUIT:
-			set_item(0,  5,  5,  2,  2,  2,  1, SPR_MENU_CONFIRM);
-			set_item(1,  5,  5,  2,  2,  0,  2, SPR_MENU_CANCEL);
-			set_item(2,  5,  5, -2, -2,  1,  0, SPR_MENU_RETURN);
+			set_item(0,  5,  5,  2,  2,  2,  1, MENUICON_CONFIRM);
+			set_item(1,  5,  5,  2,  2,  0,  2, MENUICON_CANCEL);
+			set_item(2,  5,  5, -2, -2,  1,  0, MENUICON_RETURN);
 			ctx.num_items = 3;
 			position_items_center(0, 1, false, 9, 4);
 			set_item_position(2, ALIGN_TOPLEFT, 1, 1); //Return
 			break;
 
 		case MENU_ERROR:
-			set_item(0,  5,  5,  0,  0,  0,  0, SPR_MENU_CONFIRM);
+			set_item(0,  5,  5,  0,  0,  0,  0, MENUICON_CONFIRM);
 			ctx.num_items = 1;
 			set_item_position(0, ALIGN_CENTER, 0, 5); //Confirm
 	}
@@ -1347,7 +1347,7 @@ static void load_menu(int menu_type)
 			if (!config->progress_cheat) {
 				//Disable selection of locked levels
 				for (i = config->progress_level; i <= num_levels - 1; i++) {
-					ctx.items[i].icon_sprite = SPR_MENU_LOCKED;
+					ctx.items[i].icon = MENUICON_LOCKED;
 					ctx.items[i].disabled = true;
 				}
 			}
@@ -1413,17 +1413,17 @@ static void position_items_center(int first_item, int last_item, bool vertical,
 //Sets most of the attributes of a menu item
 static void set_item(int item, int width, int height,
 		int target_up, int target_down, int target_left, int target_right,
-		int icon_sprite)
+		int icon)
 {
 	MenuItem* it = &ctx.items[item];
 
 	it->width = width;
 	it->height = height;
+	it->icon = icon;
 	it->targets[MENUDIR_UP] = target_up;
 	it->targets[MENUDIR_DOWN] = target_down;
 	it->targets[MENUDIR_LEFT] = target_left;
 	it->targets[MENUDIR_RIGHT] = target_right;
-	it->icon_sprite = icon_sprite;
 }
 
 static void set_item_value(int item, int type, int value)

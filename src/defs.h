@@ -448,6 +448,30 @@ enum {
 	MENU_ERROR = 17,
 };
 
+//Menu icons (note: the order must be the same as the SPR_* constants
+//corresponding to the icons)
+enum {
+	MENUICON_NONE = 0,
+	MENUICON_PLAY = 1,
+	MENUICON_TRYAGAIN = 2,
+	MENUICON_JUKEBOX = 3,
+	MENUICON_SETTINGS = 4,
+	MENUICON_ABOUT = 5,
+	MENUICON_QUIT = 6,
+	MENUICON_RETURN = 7,
+	MENUICON_AUDIO_ON = 8,
+	MENUICON_AUDIO_OFF = 9,
+	MENUICON_CONFIRM = 10,
+	MENUICON_CANCEL = 11,
+	MENUICON_RETURN_SMALL = 12,
+	MENUICON_1 = 13,
+	MENUICON_2 = 14,
+	MENUICON_3 = 15,
+	MENUICON_4 = 16,
+	MENUICON_5 = 17,
+	MENUICON_LOCKED = 18,
+};
+
 //Menu item value types
 enum {
 	VALUE_NONE = 0,
@@ -779,7 +803,7 @@ typedef struct {
 	const char* caption;
 	int value_type; //VALUE_* constants
 	int value;
-	int icon_sprite;
+	int icon; //MENUICON_* constants
 	int targets[4]; //One target for each of the four directions
 	bool disabled;
 	bool hidden;

@@ -1101,8 +1101,10 @@ static void draw_menu_item(MenuItem* item, bool selected)
 	}
 
 	//Draw item icon
-	if (item->icon_sprite != SPR_NULL) {
-		int spr = item->icon_sprite;
+	if (item->icon != MENUICON_NONE) {
+		int spr;
+
+		spr = SPR_MENU_PLAY + ((item->icon - 1) * 2);
 		if (selected) spr++;
 
 		x = menu_item_x(item) + TILE_SIZE;

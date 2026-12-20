@@ -318,7 +318,7 @@ static void draw_play()
 	//Background color
 	draw_sprite_stretch(ctx->sky_color, 0, 0, vscreen_width, vscreen_height);
 
-	camy = (int)ctx->cam.y;
+	camy = FIXED_TO_INT(ctx->cam.y);
 
 	//Determine topmost camera Y position from virtual screen (vscreen) height
 	topcamy = 0;
@@ -330,7 +330,7 @@ static void draw_play()
 		camy = topcamy;
 	}
 
-	draw_offset_x = (int)ctx->cam.x;
+	draw_offset_x = FIXED_TO_INT(ctx->cam.x);
 	draw_offset_y = camy - (vscreen_height - VSCREEN_MAX_HEIGHT);
 
 	if (ctx->ending) {
@@ -392,7 +392,7 @@ static void draw_play()
 
 	//Ending sequence traffic jam cars
 	if (ctx->ending) {
-		x = (int)ctx->bus.x + 400;
+		x = FIXED_TO_INT(ctx->bus.x) + 400;
 		y = PASSING_CAR_Y;
 		frame = ctx->anims[ANIM_CAR_WHEELS].frame;
 		spr = SPR_CAR_BLUE;
@@ -416,7 +416,7 @@ static void draw_play()
 
 	//Passing car
 	if (ctx->car.x > 0) {
-		x = (int)ctx->car.x;
+		x = FIXED_TO_INT(ctx->car.x);
 		y = PASSING_CAR_Y;
 		frame = ctx->anims[ANIM_CAR_WHEELS].frame;
 
@@ -434,15 +434,18 @@ static void draw_play()
 
 	//Hen
 	if (ctx->hen.x > 0) {
+		x = FIXED_TO_INT(ctx->hen.x);
+		y = HEN_Y;
 		frame = ctx->anims[ANIM_HEN].frame;
-		draw_sprite(SPR_HEN, (int)ctx->hen.x, HEN_Y, frame);
+
+		draw_sprite(SPR_HEN, x, y, frame);
 	}
 
 	//Bus if visible (400 is the width of the bus in pixels)
-	x = (int)ctx->bus.x - draw_offset_x;
+	x = FIXED_TO_INT(ctx->bus.x) - draw_offset_x;
 	if (x < vscreen_width && x + 400 > 0) {
 		//Bus body
-		x = (int)ctx->bus.x;
+		x = FIXED_TO_INT(ctx->bus.x);
 		y = BUS_Y;
 		draw_sprite(SPR_BUS, x, y, 0);
 
@@ -482,7 +485,7 @@ static void draw_play()
 		draw_sprite(SPR_BUS_WHEEL, x + 296, y + 80, frame);
 
 		//Bus doors
-		x = (int)ctx->bus.x;
+		x = FIXED_TO_INT(ctx->bus.x);
 		y = BUS_Y;
 		frame = ctx->anims[ANIM_BUS_DOOR_REAR].frame;
 		draw_sprite(SPR_BUS_DOOR, x + 64,  y + 16, frame);
@@ -580,7 +583,7 @@ static void draw_play()
 
 	//Pushable crates
 	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
-		x = ctx->pushable_crates[i].x;
+		x = FIXED_TO_INT(ctx->pushable_crates[i].x);
 		y = PUSHABLE_CRATE_Y;
 
 		//No more crates to draw
@@ -603,7 +606,7 @@ static void draw_play()
 		Gush* gush = &ctx->gushes[i];
 
 		x = gush->x;
-		y = gush->y;
+		y = FIXED_TO_INT(gush->y);
 
 		if (gush->is_crack) {
 			draw_sprite(SPR_GUSH_CRACK, x, y, 0);
@@ -614,7 +617,7 @@ static void draw_play()
 			draw_sprite(SPR_GUSH_TOP, x, y, frame);
 
 			//Gush middle
-			for (y = gush->y + 8; y < FLOOR_Y; y += LEVEL_BLOCK_SIZE) {
+			for (y = FIXED_TO_INT(gush->y) + 8; y < FLOOR_Y; y += LEVEL_BLOCK_SIZE) {
 				draw_sprite(SPR_GUSH_MIDDLE, x, y, frame);
 			}
 
@@ -648,7 +651,7 @@ static void draw_play()
 
 	//Grabbed rope
 	if (ctx->grabbed_rope.index >= 0) {
-		x = ctx->grabbed_rope.x;
+		x = FIXED_TO_INT(ctx->grabbed_rope.x);
 		y = ROPE_Y + 5;
 
 		draw_sprite(SPR_ROPE_VERTICAL, x, y, 0);
@@ -674,15 +677,16 @@ static void draw_play()
 		if (cobj->type == COBJ_NONE) continue;
 
 		spr = data_cutscene_object_sprites[cobj->type];
-		x = (int)cobj->x;
-		y = (int)cobj->y;
+		x = FIXED_TO_INT(cobj->x);
+		y = FIXED_TO_INT(cobj->y);
 		frame = ctx->anims[ANIM_CUTSCENE_OBJECTS + i].frame;
+
 		draw_sprite(spr, x, y, frame);
 	}
 
 	//Medal icons (used in the ending sequence)
 	if (ctx->player_reached_flagman) {
-		x = (int)ctx->cutscene_objects[0].x + 4;
+		x = FIXED_TO_INT(ctx->cutscene_objects[0].x) + 4;
 		y = 160;
 
 		if (ctx->cutscene_objects[0].type == COBJ_PLAYER_RUN) {
@@ -692,13 +696,15 @@ static void draw_play()
 		draw_sprite(SPR_MEDAL1, x, y, 0);
 	}
 	if (ctx->hen_reached_flagman) {
-		x = (int)ctx->hen.x + 4;
+		x = FIXED_TO_INT(ctx->hen.x) + 4;
 		y = 184;
+
 		draw_sprite(SPR_MEDAL2, x, y, 0);
 	}
 	if (ctx->bus_reached_flagman) {
-		x = (int)ctx->bus.x + 347;
+		x = FIXED_TO_INT(ctx->bus.x) + 347;
 		y = 120;
+
 		draw_sprite(SPR_MEDAL3, x, y, 0);
 	}
 
@@ -706,8 +712,8 @@ static void draw_play()
 	if (ctx->player.state != PLAYER_STATE_INACTIVE) {
 		if (ctx->player.state != PLAYER_STATE_FLICKER || flicker_show) {
 			spr = data_player_anim_sprites[ctx->player.anim_type];
-			x = (int)ctx->player.x;
-			y = (int)ctx->player.y;
+			x = FIXED_TO_INT(ctx->player.x);
+			y = FIXED_TO_INT(ctx->player.y);
 			frame = ctx->anims[ANIM_PLAYER].frame;
 
 			draw_sprite(spr, x, y, frame);
@@ -745,8 +751,8 @@ static void draw_play()
 
 	//Moving banana peels
 	for (i = 0; i < MAX_MOVING_PEELS; i++) {
-		x = ctx->moving_peels[i].x;
-		y = ctx->moving_peels[i].y;
+		x = FIXED_TO_INT(ctx->moving_peels[i].x);
+		y = FIXED_TO_INT(ctx->moving_peels[i].y);
 
 		if (ctx->moving_peels[i].x > 0) {
 			draw_sprite(SPR_BANANA_PEEL, x, y, 0);
@@ -800,7 +806,7 @@ static void draw_play()
 		if (crate->x <= 0) break;
 
 		if (crate->show_arrow) {
-			x = crate->x - 48 + (int)ctx->push_arrow.xoffs;
+			x = FIXED_TO_INT(crate->x) - 48 + FIXED_TO_INT(ctx->push_arrow.xoffs);
 			y = FLOOR_Y - 24;
 
 			draw_sprite(SPR_PUSH_ARROW, x, y, 0);
@@ -809,8 +815,8 @@ static void draw_play()
 
 	//Crack particles
 	for (i = 0; i < MAX_CRACK_PARTICLES; i++) {
-		x = (int)ctx->crack_particles[i].x;
-		y = (int)ctx->crack_particles[i].y;
+		x = FIXED_TO_INT(ctx->crack_particles[i].x);
+		y = FIXED_TO_INT(ctx->crack_particles[i].y);
 		frame = ctx->anims[ANIM_CRACK_PARTICLES].frame;
 
 		if (x > 0) {
@@ -825,6 +831,7 @@ static void draw_play()
 
 		if (x > 0) {
 			bool gold = ctx->coin_sparks[i].gold;
+
 			spr = gold ? SPR_COIN_SPARK_GOLD : SPR_COIN_SPARK_SILVER;
 			frame = ctx->anims[ANIM_COIN_SPARKS + i].frame;
 			draw_sprite(spr, x, y, frame);

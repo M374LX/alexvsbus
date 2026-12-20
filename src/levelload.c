@@ -609,7 +609,7 @@ static bool add_passageways()
 		width *= LEVEL_BLOCK_SIZE;
 
 		//Add pushable crate
-		ctx->pushable_crates[num_passageways].x = x;
+		ctx->pushable_crates[num_passageways].x = MAKE_FIXED(x);
 		ctx->pushable_crates[num_passageways].xmax = x + LEVEL_BLOCK_SIZE;
 		if (type == LVLENTRY_PASSAGEWAY_ARROW) {
 			ctx->pushable_crates[num_passageways].show_arrow = true;
@@ -911,13 +911,13 @@ static bool add_gushes()
 		ctx->gushes[num_gushes].move_pattern_pos = 0;
 
 		if (type == LVLENTRY_GUSH_CRACK) {
-			ctx->gushes[num_gushes].y = GUSH_CRACK_Y;
+			ctx->gushes[num_gushes].y = MAKE_FIXED(GUSH_CRACK_Y);
 			ctx->gushes[num_gushes].move_pattern = data_gush_move_pattern_2;
 			ctx->gushes[num_gushes].yvel = data_gush_move_pattern_2[0];
 			ctx->gushes[num_gushes].ydest = data_gush_move_pattern_2[1];
 			ctx->gushes[num_gushes].is_crack = true;
 		} else {
-			ctx->gushes[num_gushes].y = GUSH_INITIAL_Y;
+			ctx->gushes[num_gushes].y = MAKE_FIXED(GUSH_INITIAL_Y);
 			ctx->gushes[num_gushes].move_pattern = data_gush_move_pattern_1;
 			ctx->gushes[num_gushes].yvel = data_gush_move_pattern_1[0];
 			ctx->gushes[num_gushes].ydest = data_gush_move_pattern_1[1];
@@ -1283,7 +1283,7 @@ static bool add_solids()
 
 	//Add solids for pushable crates
 	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
-		int x = (int)ctx->pushable_crates[i].x;
+		int x = FIXED_TO_INT(ctx->pushable_crates[i].x);
 		int y = PUSHABLE_CRATE_Y;
 		int w = LEVEL_BLOCK_SIZE;
 		int h = LEVEL_BLOCK_SIZE;

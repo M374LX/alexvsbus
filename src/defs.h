@@ -36,6 +36,22 @@
 
 
 //==========================================================================
+// Fixed point definitions
+//
+
+//All fixed point variables and values used by the game are 16.16
+#define FIXED_FRAC_BITS 16
+
+#define FIXED_UNIT (1 << FIXED_FRAC_BITS)
+
+#define MAKE_FIXED(n) ((n) * FIXED_UNIT)
+#define FIXED_TO_INT(n) ((n) >> FIXED_FRAC_BITS)
+
+typedef int fixed;
+
+
+
+//==========================================================================
 // Constants: general
 //
 
@@ -134,46 +150,46 @@ enum {
 #define SECS_4   (4.0f    * STEPS_PER_SECOND)
 
 //Velocities (pixels per second)
-#define PXS_6    (6.0f    / STEPS_PER_SECOND)
-#define PXS_12   (12.0f   / STEPS_PER_SECOND)
-#define PXS_15   (15.0f   / STEPS_PER_SECOND)
-#define PXS_24   (24.0f   / STEPS_PER_SECOND)
-#define PXS_30   (30.0f   / STEPS_PER_SECOND)
-#define PXS_60   (60.0f   / STEPS_PER_SECOND)
-#define PXS_72   (72.0f   / STEPS_PER_SECOND)
-#define PXS_84   (84.0f   / STEPS_PER_SECOND)
-#define PXS_90   (90.0f   / STEPS_PER_SECOND)
-#define PXS_102  (102.0f  / STEPS_PER_SECOND)
-#define PXS_120  (120.0f  / STEPS_PER_SECOND)
-#define PXS_126  (126.0f  / STEPS_PER_SECOND)
-#define PXS_132  (132.0f  / STEPS_PER_SECOND)
-#define PXS_144  (144.0f  / STEPS_PER_SECOND)
-#define PXS_150  (150.0f  / STEPS_PER_SECOND)
-#define PXS_156  (156.0f  / STEPS_PER_SECOND)
-#define PXS_162  (162.0f  / STEPS_PER_SECOND)
-#define PXS_180  (180.0f  / STEPS_PER_SECOND)
-#define PXS_192  (192.0f  / STEPS_PER_SECOND)
-#define PXS_204  (204.0f  / STEPS_PER_SECOND)
-#define PXS_210  (210.0f  / STEPS_PER_SECOND)
-#define PXS_246  (246.0f  / STEPS_PER_SECOND)
-#define PXS_252  (252.0f  / STEPS_PER_SECOND)
-#define PXS_258  (258.0f  / STEPS_PER_SECOND)
-#define PXS_300  (300.0f  / STEPS_PER_SECOND)
-#define PXS_360  (360.0f  / STEPS_PER_SECOND)
-#define PXS_408  (408.0f  / STEPS_PER_SECOND)
-#define PXS_510  (510.0f  / STEPS_PER_SECOND)
-#define PXS_720  (720.0f  / STEPS_PER_SECOND)
-#define PXS_1200 (1200.0f / STEPS_PER_SECOND)
+#define PXS_6    MAKE_FIXED(6.0f    / STEPS_PER_SECOND)
+#define PXS_12   MAKE_FIXED(12.0f   / STEPS_PER_SECOND)
+#define PXS_15   MAKE_FIXED(15.0f   / STEPS_PER_SECOND)
+#define PXS_24   MAKE_FIXED(24.0f   / STEPS_PER_SECOND)
+#define PXS_30   MAKE_FIXED(30.0f   / STEPS_PER_SECOND)
+#define PXS_60   MAKE_FIXED(60.0f   / STEPS_PER_SECOND)
+#define PXS_72   MAKE_FIXED(72.0f   / STEPS_PER_SECOND)
+#define PXS_84   MAKE_FIXED(84.0f   / STEPS_PER_SECOND)
+#define PXS_90   MAKE_FIXED(90.0f   / STEPS_PER_SECOND)
+#define PXS_102  MAKE_FIXED(102.0f  / STEPS_PER_SECOND)
+#define PXS_120  MAKE_FIXED(120.0f  / STEPS_PER_SECOND)
+#define PXS_126  MAKE_FIXED(126.0f  / STEPS_PER_SECOND)
+#define PXS_132  MAKE_FIXED(132.0f  / STEPS_PER_SECOND)
+#define PXS_144  MAKE_FIXED(144.0f  / STEPS_PER_SECOND)
+#define PXS_150  MAKE_FIXED(150.0f  / STEPS_PER_SECOND)
+#define PXS_156  MAKE_FIXED(156.0f  / STEPS_PER_SECOND)
+#define PXS_162  MAKE_FIXED(162.0f  / STEPS_PER_SECOND)
+#define PXS_180  MAKE_FIXED(180.0f  / STEPS_PER_SECOND)
+#define PXS_192  MAKE_FIXED(192.0f  / STEPS_PER_SECOND)
+#define PXS_204  MAKE_FIXED(204.0f  / STEPS_PER_SECOND)
+#define PXS_210  MAKE_FIXED(210.0f  / STEPS_PER_SECOND)
+#define PXS_246  MAKE_FIXED(246.0f  / STEPS_PER_SECOND)
+#define PXS_252  MAKE_FIXED(252.0f  / STEPS_PER_SECOND)
+#define PXS_258  MAKE_FIXED(258.0f  / STEPS_PER_SECOND)
+#define PXS_300  MAKE_FIXED(300.0f  / STEPS_PER_SECOND)
+#define PXS_360  MAKE_FIXED(360.0f  / STEPS_PER_SECOND)
+#define PXS_408  MAKE_FIXED(408.0f  / STEPS_PER_SECOND)
+#define PXS_510  MAKE_FIXED(510.0f  / STEPS_PER_SECOND)
+#define PXS_720  MAKE_FIXED(720.0f  / STEPS_PER_SECOND)
+#define PXS_1200 MAKE_FIXED(1200.0f / STEPS_PER_SECOND)
 
 //Used for accelerations
 #define STEPS_PER_SECOND_SQUARED (STEPS_PER_SECOND * STEPS_PER_SECOND)
 
 //Accelerations (pixels per second squared)
-#define PXSS_198 (198.0f / STEPS_PER_SECOND_SQUARED)
-#define PXSS_216 (216.0f / STEPS_PER_SECOND_SQUARED)
-#define PXSS_234 (234.0f / STEPS_PER_SECOND_SQUARED)
-#define PXSS_252 (252.0f / STEPS_PER_SECOND_SQUARED)
-#define PXSS_504 (504.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_198 MAKE_FIXED(198.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_216 MAKE_FIXED(216.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_234 MAKE_FIXED(234.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_252 MAKE_FIXED(252.0f / STEPS_PER_SECOND_SQUARED)
+#define PXSS_504 MAKE_FIXED(504.0f / STEPS_PER_SECOND_SQUARED)
 
 
 
@@ -851,15 +867,15 @@ typedef struct {
 //
 
 typedef struct {
-	float x, y;
-	float xvel, yvel;
-	float xdest;
-	float xmin;
-	float xmax;
+	fixed x, y;
+	fixed xvel, yvel;
+	int xdest;
+	int xmin;
+	int xmax;
 
 	bool follow_player;
-	float follow_player_min_x;
-	float follow_player_max_x;
+	int follow_player_min_x;
+	int follow_player_max_x;
 
 	bool fixed_at_leftmost;
 	bool fixed_at_rightmost;
@@ -873,21 +889,21 @@ typedef struct {
 	int flicker_delay;
 	int anim_type; //Animation type
 
-	float x, y; //Position
-	float xvel, yvel; //Velocity
-	float acc; //Acceleration
-	float dec; //Deceleration
-	float grav; //Gravity
+	fixed x, y; //Position
+	fixed xvel, yvel; //Velocity
+	fixed acc; //Acceleration
+	fixed dec; //Deceleration
+	fixed grav; //Gravity
 
 	int old_state;
-	float oldx, oldy;
+	fixed oldx, oldy;
 	int old_anim_type;
 } Player;
 
 typedef struct {
-	float x; //Position
-	float xvel; //Velocity
-	float acc; //Acceleration
+	fixed x; //Position
+	fixed xvel; //Velocity
+	fixed acc; //Acceleration
 
 	int route_sign;
 
@@ -916,9 +932,9 @@ typedef struct {
 
 typedef struct {
 	int x; //Can be an int because gushes never move horizontally
-	float y;
-	float yvel;
-	float ydest; //Destination Y position
+	fixed y;
+	fixed yvel;
+	int ydest; //Destination Y position
 	const int* move_pattern;
 	int move_pattern_pos;
 	bool is_crack;
@@ -926,18 +942,18 @@ typedef struct {
 
 //Rope grabbed by the player character
 typedef struct {
-	float x;
-	float xmin, xmax;
-	float xvel;
+	fixed x;
+	int xmin, xmax;
+	fixed xvel;
 	int index; //Index of the rope within PlayCtx.ropes[] (-1 if none)
 } GrabbedRope;
 
 //Moving banana peel
 typedef struct {
-	float x, y;
-	float xvel, yvel;
-	float grav;
-	float xdest, ydest; //Destination position
+	fixed x, y;
+	fixed xvel, yvel;
+	fixed grav;
+	int xdest, ydest; //Destination position
 } MovingPeel;
 
 typedef struct {
@@ -951,10 +967,10 @@ typedef struct {
 } ParkedVehicle;
 
 typedef struct {
-	float x;
+	fixed x;
+	int xmax;
 	bool show_arrow;
 	bool pushed;
-	float xmax;
 	int solid; //Index within PlayCtx.solids[]
 } PushableCrate;
 
@@ -969,10 +985,10 @@ typedef struct {
 
 typedef struct {
 	int type;
-	float x, y;
-	float xvel, yvel;
-	float acc;
-	float grav;
+	fixed x, y;
+	fixed xvel, yvel;
+	fixed acc;
+	fixed grav;
 } CutsceneObject;
 
 typedef struct {
@@ -1004,17 +1020,17 @@ typedef struct {
 
 //The car that appears when triggered and throws a banana peel
 typedef struct {
-	float x;
-	float xvel;
+	fixed x;
+	fixed xvel;
 	int type; //CAR_BLUE, CAR_SILVER, CAR_YELLOW, or TRAFFIC_JAM
 	bool threw_peel;
 	int peel_throw_x; //Throw a banana peel when the car reaches this X position
 } PassingCar;
 
 typedef struct {
-	float x;
-	float xvel;
-	float acc;
+	fixed x;
+	fixed xvel;
+	fixed acc;
 } Hen;
 
 typedef struct {
@@ -1023,15 +1039,15 @@ typedef struct {
 } CoinSpark;
 
 typedef struct {
-	float x, y;
-	float xvel, yvel;
-	float grav;
+	fixed x, y;
+	fixed xvel, yvel;
+	fixed grav;
 } CrackParticle;
 
 //Arrow indicating that a crate is pushable
 typedef struct {
-	float xoffs;
-	float xvel;
+	fixed xoffs;
+	fixed xvel;
 	int delay;
 } PushArrow;
 

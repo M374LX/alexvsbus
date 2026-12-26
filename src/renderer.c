@@ -432,15 +432,6 @@ static void draw_play()
 		draw_sprite(SPR_CAR_WHEEL, x + 96, y + 32, frame); //Front wheel
 	}
 
-	//Hen
-	if (ctx->hen.x > 0) {
-		x = FIXED_TO_INT(ctx->hen.x);
-		y = HEN_Y;
-		frame = ctx->anims[ANIM_HEN].frame;
-
-		draw_sprite(SPR_HEN, x, y, frame);
-	}
-
 	//Bus if visible (400 is the width of the bus in pixels)
 	x = FIXED_TO_INT(ctx->bus.x) - draw_offset_x;
 	if (x < vscreen_width && x + 400 > 0) {
@@ -491,6 +482,15 @@ static void draw_play()
 		draw_sprite(SPR_BUS_DOOR, x + 64,  y + 16, frame);
 		frame = ctx->anims[ANIM_BUS_DOOR_FRONT].frame;
 		draw_sprite(SPR_BUS_DOOR, x + 344, y + 16, frame);
+	}
+
+	//Hen
+	if (ctx->hen.x > 0) {
+		x = FIXED_TO_INT(ctx->hen.x);
+		y = HEN_Y;
+		frame = ctx->anims[ANIM_HEN].frame;
+
+		draw_sprite(SPR_HEN, x, y, frame);
 	}
 
 	//Light poles (at most two are visible)

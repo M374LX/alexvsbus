@@ -549,24 +549,25 @@ enum {
 //
 
 //Maximum numbers
-#define MAX_LEVEL_COLUMNS 480
 #define MAX_COINS 128
 #define MAX_BANANA_PEELS 48
-#define MAX_DEEP_HOLES 32
 #define MAX_GUSHES 32
-#define MAX_MOVING_PEELS 2
-#define MAX_OVERHEAD_SIGNS 8
-#define MAX_ROPES 4
-#define MAX_SPRINGS 16
-#define MAX_PARKED_VEHICLES 8
-#define MAX_PASSAGEWAYS 4
-#define MAX_PUSHABLE_CRATES MAX_PASSAGEWAYS
+#define MAX_PUSHABLE_CRATES 4
 #define MAX_CUTSCENE_OBJECTS 2
 #define MAX_SOLIDS 96
 #define MAX_TRIGGERS 8
-#define MAX_RESPAWN_POINTS 32
+#define MAX_MOVING_PEELS 2
 #define MAX_COIN_SPARKS 16
 #define MAX_CRACK_PARTICLES 16
+#define MAX_BUS_STOP_SIGNS 2
+#define MAX_LEVEL_COLUMNS 480
+#define MAX_OVERHEAD_SIGNS 8
+#define MAX_PARKED_VEHICLES 8
+#define MAX_DEEP_HOLES 32
+#define MAX_PASSAGEWAYS 4
+#define MAX_ROPES 4
+#define MAX_SPRINGS 16
+#define MAX_RESPAWN_POINTS 32
 
 //A level block is the basic unit for positioning objects in the level
 #define LEVEL_BLOCK_SIZE (TILE_SIZE * 3)
@@ -867,43 +868,50 @@ typedef struct {
 //
 
 typedef struct {
-	fixed x, y;
-	fixed xvel, yvel;
+	fixed x;
+	fixed y;
+	fixed xvel;
+	fixed yvel;
+
 	int xdest;
 	int xmin;
 	int xmax;
 
-	bool follow_player;
 	int follow_player_min_x;
 	int follow_player_max_x;
+	bool follow_player;
 
 	bool fixed_at_leftmost;
 	bool fixed_at_rightmost;
 } PlayCamera;
 
 typedef struct {
+	fixed x;
+	fixed y;
+	fixed xvel;
+	fixed yvel;
+	fixed acc;
+	fixed dec;
+	fixed grav;
+
 	int state; //PLAYER_STATE_* constants
-	bool on_floor;
-	bool fell; //Fell into a deep hole
+	int anim_type; //Animation type
 	int height;
 	int flicker_delay;
-	int anim_type; //Animation type
 
-	fixed x, y; //Position
-	fixed xvel, yvel; //Velocity
-	fixed acc; //Acceleration
-	fixed dec; //Deceleration
-	fixed grav; //Gravity
+	bool on_floor;
+	bool fell; //Fell into a deep hole
 
+	fixed old_x;
+	fixed old_y;
 	int old_state;
-	fixed oldx, oldy;
 	int old_anim_type;
 } Player;
 
 typedef struct {
-	fixed x; //Position
-	fixed xvel; //Velocity
-	fixed acc; //Acceleration
+	fixed x;
+	fixed xvel;
+	fixed acc;
 
 	int route_sign;
 
@@ -912,23 +920,52 @@ typedef struct {
 	int front_character; //BUS_FRONT_CHAR_* constants
 } Bus;
 
+//Rope grabbed by the player character
 typedef struct {
-	int hole_type; //HOLE_* constants
-	int num_crates; //Number of stacked unpushable crates
-	bool has_hydrant;
-	bool has_rope;
-} LevelColumn;
+	fixed x;
+	fixed xvel;
+	int xmin; 
+	int xmax;
+	int index; //Index of the rope within PlayCtx.ropes[] (-1 if none)
+} GrabbedRope;
 
+//The car that appears when triggered and throws a banana peel
 typedef struct {
-	int x;
-	int y;
-} BananaPeel;
+	fixed x;
+	fixed xvel;
+	int peel_throw_x; //Throw a banana peel when the car reaches this X position
+	int color; //CAR_* constants
+	bool threw_peel;
+} PassingCar;
+
+//Hen
+typedef struct {
+	fixed x;
+	fixed xvel;
+	fixed acc;
+} Hen;
+
+//Animation
+typedef struct {
+	int frame;
+	int num_frames;
+	int delay;
+	int max_delay;
+	bool running;
+	bool reverse;
+	bool loop;
+} Anim;
 
 typedef struct {
 	int x;
 	int y;
 	bool gold;
 } Coin;
+
+typedef struct {
+	int x;
+	int y;
+} BananaPeel;
 
 typedef struct {
 	int x; //Can be an int because gushes never move horizontally
@@ -940,21 +977,85 @@ typedef struct {
 	bool is_crack;
 } Gush;
 
-//Rope grabbed by the player character
 typedef struct {
 	fixed x;
-	int xmin, xmax;
+	int xmax;
+	bool show_arrow;
+	bool pushed;
+	int solid; //Index within PlayCtx.solids[]
+} PushableCrate;
+
+typedef struct {
+	fixed x;
+	fixed y;
 	fixed xvel;
-	int index; //Index of the rope within PlayCtx.ropes[] (-1 if none)
-} GrabbedRope;
+	fixed yvel;
+	fixed acc;
+	fixed grav;
+	int type;
+} CutsceneObject;
+
+//An invisible area the player character cannot pass through, which is placed
+//along with the floor, crates, and so on
+typedef struct {
+	int type;
+	int left;
+	int right;
+	int top;
+	int bottom;
+} Solid;
+
+//When the player character reaches the X position of a trigger (regardless of
+//Y position), either a passing car or a hen appears
+typedef struct {
+	int x;
+	int what; //CAR_BLUE, CAR_SILVER, CAR_YELLOW, or TRIGGER_HEN
+} Trigger;
+
+//Arrow indicating that a crate is pushable
+typedef struct {
+	fixed xoffs;
+	fixed xvel;
+	int delay;
+} PushArrow;
 
 //Moving banana peel
 typedef struct {
-	fixed x, y;
-	fixed xvel, yvel;
+	fixed x;
+	fixed y;
+	fixed xvel;
+	fixed yvel;
 	fixed grav;
-	int xdest, ydest; //Destination position
+
+	//Destination position
+	int xdest;
+	int ydest;
 } MovingPeel;
+
+typedef struct {
+	int x;
+	int y;
+	bool gold;
+} CoinSpark;
+
+typedef struct {
+	fixed x;
+	fixed y;
+	fixed xvel;
+	fixed yvel;
+	fixed grav;
+} CrackParticle;
+
+typedef struct {
+	int x;
+} BusStopSign;
+
+typedef struct {
+	int hole_type; //HOLE_* constants
+	int num_crates; //Number of stacked unpushable crates
+	bool has_hydrant;
+	bool has_rope;
+} LevelColumn;
 
 typedef struct {
 	int x;
@@ -966,13 +1067,11 @@ typedef struct {
 	int x;
 } ParkedVehicle;
 
+//Underground passageway
 typedef struct {
-	fixed x;
-	int xmax;
-	bool show_arrow;
-	bool pushed;
-	int solid; //Index within PlayCtx.solids[]
-} PushableCrate;
+	int x;
+	int width;
+} Passageway;
 
 typedef struct {
 	int x;
@@ -983,99 +1082,17 @@ typedef struct {
 	int y;
 } Spring;
 
-typedef struct {
-	int type;
-	fixed x, y;
-	fixed xvel, yvel;
-	fixed acc;
-	fixed grav;
-} CutsceneObject;
-
-typedef struct {
-	int x;
-} BusStopSign;
-
-//An invisible area the player character cannot pass through, which is placed
-//along with the floor, crates, and so on
-typedef struct {
-	int type, left, right, top, bottom;
-} Solid;
-
-//Underground passageway
-typedef struct {
-	int x, width;
-} Passageway;
-
 //Position the player character can reappear at after falling into a deep hole
 typedef struct {
-	int x, y;
-} RespawnPoint;
-
-//When the player character reaches the X position of a trigger (regardless of
-//Y position), either a passing car or a hen is triggered
-typedef struct {
 	int x;
-	int what; //CAR_BLUE, CAR_SILVER, CAR_YELLOW, or TRIGGER_HEN
-} Trigger;
-
-//The car that appears when triggered and throws a banana peel
-typedef struct {
-	fixed x;
-	fixed xvel;
-	int type; //CAR_BLUE, CAR_SILVER, CAR_YELLOW, or TRAFFIC_JAM
-	bool threw_peel;
-	int peel_throw_x; //Throw a banana peel when the car reaches this X position
-} PassingCar;
-
-typedef struct {
-	fixed x;
-	fixed xvel;
-	fixed acc;
-} Hen;
-
-typedef struct {
-	int x, y;
-	bool gold;
-} CoinSpark;
-
-typedef struct {
-	fixed x, y;
-	fixed xvel, yvel;
-	fixed grav;
-} CrackParticle;
-
-//Arrow indicating that a crate is pushable
-typedef struct {
-	fixed xoffs;
-	fixed xvel;
-	int delay;
-} PushArrow;
-
-//Animation
-typedef struct {
-	bool running;
-	bool loop;
-	bool reverse;
-	int frame;
-	int num_frames;
-	int delay;
-	int max_delay;
-} Anim;
+	int y;
+} RespawnPoint;
 
 //Gameplay context
 typedef struct {
 	int difficulty;
 	int level_num;
 	int score;
-
-	int num_level_columns;
-	int level_size_pixels;
-	int sky_color;
-	int bgm;
-	int goal_scene; //Which of the five cutscenes to use when reaching the goal (1-5)
-
-	int time;
-	int time_delay;
 
 	bool time_running;
 	bool time_up;
@@ -1085,80 +1102,83 @@ typedef struct {
 	bool last_level; //Last level of current difficulty
 	bool ending; //True if it is the ending sequence
 
-	int pole_x;
+	int time;
+	int time_delay;
 
-	int crate_push_remaining;
-
-	PlayCamera cam;
-	Player player;
-	Bus bus;
-
-	int num_coins;
-	int num_banana_peels;
-	int num_gushes;
-	int num_overhead_signs;
-	int num_parked_vehicles;
-	int num_respawn_points;
-	int num_ropes;
-	int num_solids;
-	int num_springs;
-	int num_triggers;
-
-	LevelColumn level_columns[MAX_LEVEL_COLUMNS];
-	BananaPeel banana_peels[MAX_BANANA_PEELS];
-	Coin coins[MAX_COINS];
-	Gush gushes[MAX_GUSHES];
-	MovingPeel moving_peels[MAX_MOVING_PEELS];
-	OverheadSign overhead_signs[MAX_OVERHEAD_SIGNS];
-	ParkedVehicle parked_vehicles[MAX_PARKED_VEHICLES];
-	Passageway passageways[MAX_PASSAGEWAYS];
-	PushableCrate pushable_crates[MAX_PUSHABLE_CRATES];
-	Rope ropes[MAX_ROPES];
-	Spring springs[MAX_SPRINGS];
-	RespawnPoint respawn_points[MAX_RESPAWN_POINTS];
-	Solid solids[MAX_SOLIDS];
-	Trigger triggers[MAX_TRIGGERS];
-	CutsceneObject cutscene_objects[MAX_CUTSCENE_OBJECTS];
-
-	GrabbedRope grabbed_rope;
-
-	BusStopSign bus_stop_signs[2];
-
-	//Index within springs[] of the last spring hit by the player character
-	int hit_spring;
+	//Bitfield with the passageways whose exits have been opened
+	int passageway_opened_exits;
 
 	//Index within passageways[] of the passageway the player character is in,
 	//if any, or -1 if none
 	int cur_passageway;
 
-	//Bitfield with the passageways whose exits have been opened
-	int passageway_opened_exits;
+	//Index within springs[] of the last spring hit by the player character
+	int hit_spring;
 
-	//Objects that appear when triggered
-	PassingCar car;
-	Hen hen;
+	int pole_x;
+	int crate_push_remaining;
 
-	//Visual effects
-	CoinSpark coin_sparks[MAX_COIN_SPARKS];
-	CrackParticle crack_particles[MAX_CRACK_PARTICLES];
-	PushArrow push_arrow;
 	int next_coin_spark;
 	int next_crack_particle;
 
-	//Animations
-	Anim anims[NUM_ANIMS];
-
-	//Used in the ending sequence
+	//Sequence
+	int sequence_delay;
+	int sequence_step;
+	bool skip_initial_sequence;
+	bool wipe_in;
+	bool wipe_out;
 	bool player_reached_flagman;
 	bool hen_reached_flagman;
 	bool bus_reached_flagman;
 
-	//Sequence
-	int sequence_step;
-	int sequence_delay;
-	bool skip_initial_sequence;
-	bool wipe_in;
-	bool wipe_out;
+	PlayCamera camera;
+	Player player;
+	Bus bus;
+	GrabbedRope grabbed_rope;
+	PassingCar passing_car;
+	Hen hen;
+
+	//Animations
+	Anim anims[NUM_ANIMS];
+
+	int num_coins;
+	int num_banana_peels;
+	int num_gushes;
+	int num_solids;
+	int num_triggers;
+
+	Coin coins[MAX_COINS];
+	BananaPeel banana_peels[MAX_BANANA_PEELS];
+	Gush gushes[MAX_GUSHES];
+	PushableCrate pushable_crates[MAX_PUSHABLE_CRATES];
+	CutsceneObject cutscene_objects[MAX_CUTSCENE_OBJECTS];
+	Solid solids[MAX_SOLIDS];
+	Trigger triggers[MAX_TRIGGERS];
+
+	PushArrow push_arrow;
+	MovingPeel moving_peels[MAX_MOVING_PEELS];
+	CoinSpark coin_sparks[MAX_COIN_SPARKS];
+	CrackParticle crack_particles[MAX_CRACK_PARTICLES];
+
+	int num_level_columns;
+	int level_size_pixels;
+	int sky_color;
+	int bgm;
+	int goal_scene; //Which of the five cutscenes to use when reaching the goal (1-5)
+	int num_overhead_signs;
+	int num_parked_vehicles;
+	int num_ropes;
+	int num_springs;
+	int num_respawn_points;
+
+	BusStopSign bus_stop_signs[MAX_BUS_STOP_SIGNS];
+	LevelColumn level_columns[MAX_LEVEL_COLUMNS];
+	OverheadSign overhead_signs[MAX_OVERHEAD_SIGNS];
+	ParkedVehicle parked_vehicles[MAX_PARKED_VEHICLES];
+	Passageway passageways[MAX_PASSAGEWAYS];
+	Rope ropes[MAX_ROPES];
+	Spring springs[MAX_SPRINGS];
+	RespawnPoint respawn_points[MAX_RESPAWN_POINTS];
 } PlayCtx;
 
 

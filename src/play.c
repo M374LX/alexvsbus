@@ -108,14 +108,6 @@ void play_clear()
 	//Note that these properties of PlayCtx are not cleared by this function:
 	//difficulty, level_num, and score
 
-	ctx.num_level_columns = 0;
-	ctx.level_size_pixels = 0;
-	ctx.sky_color = 0;
-	ctx.bgm = 0;
-	ctx.goal_scene = 0;
-
-	ctx.time = 90;
-
 	ctx.time_running = false;
 	ctx.time_up = false;
 	ctx.goal_reached = false;
@@ -124,31 +116,47 @@ void play_clear()
 	ctx.last_level = false;
 	ctx.ending = false;
 
-	ctx.bus_stop_signs[0].x = 0;
-	ctx.bus_stop_signs[1].x = 0;
+	ctx.time = 90;
+
+	ctx.passageway_opened_exits = 0;
+
+	ctx.cur_passageway = -1;
+	ctx.hit_spring = -1;
 
 	ctx.crate_push_remaining = SECS_07;
 
-	ctx.cam.x = 0;
-	ctx.cam.y = 0;
-	ctx.cam.xvel = 0;
-	ctx.cam.yvel = 0;
-	ctx.cam.follow_player = false;
-	ctx.cam.fixed_at_leftmost = false;
-	ctx.cam.fixed_at_rightmost = false;
+	ctx.next_coin_spark = 0;
+	ctx.next_crack_particle = 0;
+
+	ctx.sequence_delay = 0;
+	ctx.sequence_step = 0;
+	ctx.skip_initial_sequence = false;
+	ctx.wipe_in = false;
+	ctx.wipe_out = false;
+	ctx.player_reached_flagman = false;
+	ctx.hen_reached_flagman = false;
+	ctx.bus_reached_flagman = false;
+
+	ctx.camera.x = 0;
+	ctx.camera.y = 0;
+	ctx.camera.xvel = 0;
+	ctx.camera.yvel = 0;
+	ctx.camera.follow_player = false;
+	ctx.camera.fixed_at_leftmost = false;
+	ctx.camera.fixed_at_rightmost = false;
 
 	ctx.player.x = MAKE_FIXED(96);
-	ctx.player.oldx = MAKE_FIXED(96);
 	ctx.player.y = MAKE_FIXED(204);
-	ctx.player.oldy = MAKE_FIXED(200);
 	ctx.player.xvel = 0;
 	ctx.player.yvel = 0;
+	ctx.player.state = PLAYER_STATE_NORMAL;
+	ctx.player.anim_type = PLAYER_ANIM_STAND;
 	ctx.player.fell = false;
 	ctx.player.on_floor = false;
-	ctx.player.anim_type = PLAYER_ANIM_STAND;
-	ctx.player.old_anim_type = PLAYER_ANIM_STAND;
-	ctx.player.state = PLAYER_STATE_NORMAL;
+	ctx.player.old_x = MAKE_FIXED(96);
+	ctx.player.old_y = MAKE_FIXED(200);
 	ctx.player.old_state = -1;
+	ctx.player.old_anim_type = PLAYER_ANIM_STAND;
 	handle_player_state_change();
 
 	ctx.bus.x = MAKE_FIXED(24);
@@ -157,68 +165,10 @@ void play_clear()
 	ctx.bus.num_rear_characters = 0;
 	ctx.bus.front_character = BUS_FRONT_CHAR_NONE;
 
-	ctx.car.x = 0;
-	ctx.hen.x = 0;
-
-	ctx.num_banana_peels = 0;
-	ctx.num_coins = 0;
-	ctx.num_gushes = 0;
-	ctx.num_overhead_signs = 0;
-	ctx.num_parked_vehicles = 0;
-	ctx.num_respawn_points = 0;
-	ctx.num_ropes = 0;
-	ctx.num_solids = 0;
-	ctx.num_springs = 0;
-	ctx.num_triggers = 0;
-
 	ctx.grabbed_rope.index = -1;
-	ctx.hit_spring = -1;
-	ctx.cur_passageway = -1;
 
-	ctx.passageway_opened_exits = 0;
-
-	for (i = 0; i < MAX_LEVEL_COLUMNS; i++) {
-		ctx.level_columns[i].hole_type = HOLE_NONE;
-		ctx.level_columns[i].num_crates = 0;
-		ctx.level_columns[i].has_hydrant = false;
-		ctx.level_columns[i].has_rope = false;
-	}
-
-	for (i = 0; i < MAX_MOVING_PEELS; i++) {
-		ctx.moving_peels[i].x = 0;
-	}
-
-	for (i = 0; i < MAX_PASSAGEWAYS; i++) {
-		ctx.passageways[i].x = 0;
-	}
-
-	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
-		ctx.pushable_crates[i].x = 0;
-		ctx.pushable_crates[i].pushed = false;
-		ctx.pushable_crates[i].show_arrow = false;
-	}
-
-	for (i = 0; i < MAX_TRIGGERS; i++) {
-		ctx.triggers[i].x = 0;
-	}
-
-	for (i = 0; i < MAX_CUTSCENE_OBJECTS; i++) {
-		ctx.cutscene_objects[i].type = COBJ_NONE;
-		ctx.cutscene_objects[i].x = 0;
-		ctx.cutscene_objects[i].y = 0;
-		ctx.cutscene_objects[i].xvel = 0;
-		ctx.cutscene_objects[i].yvel = 0;
-		ctx.cutscene_objects[i].acc = 0;
-		ctx.cutscene_objects[i].grav = 0;
-	}
-
-	for (i = 0; i < MAX_COIN_SPARKS; i++) {
-		ctx.coin_sparks[i].x = 0;
-	}
-
-	for (i = 0; i < MAX_CRACK_PARTICLES; i++) {
-		ctx.crack_particles[i].x = 0;
-	}
+	ctx.passing_car.x = 0;
+	ctx.hen.x = 0;
 
 	set_animation(ANIM_PLAYER, true, true, false, 1, SECS_01);
 	set_animation(ANIM_COINS, true, true, false, 3, SECS_01);
@@ -238,21 +188,73 @@ void play_clear()
 		set_animation(ANIM_CUTSCENE_OBJECTS + i, false, false, false, 1, 0);
 	}
 
-	ctx.next_coin_spark = 0;
-	ctx.next_crack_particle = 0;
+	ctx.num_coins = 0;
+	ctx.num_banana_peels = 0;
+	ctx.num_gushes = 0;
+	ctx.num_solids = 0;
+	ctx.num_triggers = 0;
+
+	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
+		ctx.pushable_crates[i].x = 0;
+		ctx.pushable_crates[i].pushed = false;
+		ctx.pushable_crates[i].show_arrow = false;
+	}
+
+	for (i = 0; i < MAX_CUTSCENE_OBJECTS; i++) {
+		ctx.cutscene_objects[i].type = COBJ_NONE;
+		ctx.cutscene_objects[i].x = 0;
+		ctx.cutscene_objects[i].y = 0;
+		ctx.cutscene_objects[i].xvel = 0;
+		ctx.cutscene_objects[i].yvel = 0;
+		ctx.cutscene_objects[i].acc = 0;
+		ctx.cutscene_objects[i].grav = 0;
+	}
+
+	for (i = 0; i < MAX_TRIGGERS; i++) {
+		ctx.triggers[i].x = 0;
+	}
 
 	ctx.push_arrow.xoffs = 0;
 	ctx.push_arrow.xvel = 0;
 	ctx.push_arrow.delay = SECS_1;
 
-	ctx.player_reached_flagman = false;
-	ctx.hen_reached_flagman = false;
-	ctx.bus_reached_flagman = false;
+	for (i = 0; i < MAX_MOVING_PEELS; i++) {
+		ctx.moving_peels[i].x = 0;
+	}
 
-	ctx.sequence_step = 0;
-	ctx.sequence_delay = 0;
-	ctx.wipe_in = false;
-	ctx.wipe_out = false;
+	for (i = 0; i < MAX_COIN_SPARKS; i++) {
+		ctx.coin_sparks[i].x = 0;
+	}
+
+	for (i = 0; i < MAX_CRACK_PARTICLES; i++) {
+		ctx.crack_particles[i].x = 0;
+	}
+
+	ctx.num_level_columns = 0;
+	ctx.level_size_pixels = 0;
+	ctx.sky_color = 0;
+	ctx.bgm = 0;
+	ctx.goal_scene = 0;
+	ctx.num_overhead_signs = 0;
+	ctx.num_parked_vehicles = 0;
+	ctx.num_ropes = 0;
+	ctx.num_springs = 0;
+	ctx.num_respawn_points = 0;
+
+	for (i = 0; i < MAX_BUS_STOP_SIGNS; i++) {
+		ctx.bus_stop_signs[i].x = 0;
+	}
+
+	for (i = 0; i < MAX_LEVEL_COLUMNS; i++) {
+		ctx.level_columns[i].hole_type = HOLE_NONE;
+		ctx.level_columns[i].num_crates = 0;
+		ctx.level_columns[i].has_hydrant = false;
+		ctx.level_columns[i].has_rope = false;
+	}
+
+	for (i = 0; i < MAX_PASSAGEWAYS; i++) {
+		ctx.passageways[i].x = 0;
+	}
 }
 
 void play_set_input(int input_state)
@@ -299,7 +301,7 @@ void play_update()
 
 void play_adapt_to_screen_size()
 {
-	PlayCamera* cam = &ctx.cam;
+	PlayCamera* cam = &ctx.camera;
 	int vscreen_width = display_params->vscreen_width;
 
 	cam->xmin = 0;
@@ -324,7 +326,7 @@ void play_adapt_to_screen_size()
 
 static void position_camera()
 {
-	PlayCamera* cam = &ctx.cam;
+	PlayCamera* cam = &ctx.camera;
 	int cam_x = FIXED_TO_INT(cam->x);
 
 	if (cam->follow_player) {
@@ -476,8 +478,8 @@ static void begin_update()
 {
 	Player* pl = &ctx.player;
 
-	pl->oldx = pl->x;
-	pl->oldy = pl->y;
+	pl->old_x = pl->x;
+	pl->old_y = pl->y;
 	pl->old_state = pl->state;
 	pl->old_anim_type = pl->anim_type;
 	pl->on_floor = false;
@@ -645,11 +647,11 @@ static void move_objects()
 	}
 
 	//Passing car
-	if (ctx.car.x > 0) {
-		ctx.car.x += ctx.car.xvel;
+	if (ctx.passing_car.x > 0) {
+		ctx.passing_car.x += ctx.passing_car.xvel;
 
-		if (FIXED_TO_INT(ctx.car.x) >= FIXED_TO_INT(ctx.cam.x) + VSCREEN_MAX_WIDTH + 64) {
-			ctx.car.x = 0;
+		if (FIXED_TO_INT(ctx.passing_car.x) >= FIXED_TO_INT(ctx.camera.x) + VSCREEN_MAX_WIDTH + 64) {
+			ctx.passing_car.x = 0;
 		}
 	}
 
@@ -658,7 +660,7 @@ static void move_objects()
 		ctx.hen.xvel += ctx.hen.acc;
 		ctx.hen.x += ctx.hen.xvel;
 
-		if (FIXED_TO_INT(ctx.hen.x) > FIXED_TO_INT(ctx.cam.x) + VSCREEN_MAX_WIDTH + 64) {
+		if (FIXED_TO_INT(ctx.hen.x) > FIXED_TO_INT(ctx.camera.x) + VSCREEN_MAX_WIDTH + 64) {
 			ctx.hen.x = 0;
 		}
 	}
@@ -701,10 +703,10 @@ static void handle_car_thrown_peel()
 	MovingPeel* peel = &ctx.moving_peels[MOVING_PEEL_THROWN];
 	int peel_x;
 
-	if (ctx.car.x <= 0 || ctx.car.threw_peel) return;
-	if (FIXED_TO_INT(ctx.car.x) < ctx.car.peel_throw_x) return;
+	if (ctx.passing_car.x <= 0 || ctx.passing_car.threw_peel) return;
+	if (FIXED_TO_INT(ctx.passing_car.x) < ctx.passing_car.peel_throw_x) return;
 
-	peel_x = ctx.car.peel_throw_x + 90;
+	peel_x = ctx.passing_car.peel_throw_x + 90;
 
 	peel->x = MAKE_FIXED(peel_x);
 	peel->y = MAKE_FIXED(200);
@@ -714,7 +716,7 @@ static void handle_car_thrown_peel()
 	peel->xdest = peel_x + 70;
 	peel->ydest = 256;
 
-	ctx.car.threw_peel = true;
+	ctx.passing_car.threw_peel = true;
 }
 
 //Updates the position of the player character (without taking solids into
@@ -764,14 +766,14 @@ static void handle_solids()
 {
 	Player* pl = &ctx.player;
 
-	int pl_left   = FIXED_TO_INT(pl->oldx) + PLAYER_BOX_OFFSET_X;
+	int pl_left   = FIXED_TO_INT(pl->old_x) + PLAYER_BOX_OFFSET_X;
 	int pl_right  = pl_left + PLAYER_BOX_WIDTH;
-	int pl_top    = FIXED_TO_INT(pl->oldy);
+	int pl_top    = FIXED_TO_INT(pl->old_y);
 	int pl_bottom = pl_top + pl->height;
 
 	//Do the X axis (if the player character has moved in this axis)
-	if (pl->x != pl->oldx) {
-		bool moved_right = (pl->x > pl->oldx);
+	if (pl->x != pl->old_x) {
+		bool moved_right = (pl->x > pl->old_x);
 		int limit = moved_right ? 30000 : 0;
 		int i;
 
@@ -818,8 +820,8 @@ static void handle_solids()
 	}
 
 	//Do the Y axis (if the player character has moved in this axis)
-	if (pl->y != pl->oldy) {
-		bool moved_down = (pl->y > pl->oldy);
+	if (pl->y != pl->old_y) {
+		bool moved_down = (pl->y > pl->old_y);
 		int limit = moved_down ? 30000 : 0;
 		int ledge_right = 0;
 		int i;
@@ -960,7 +962,7 @@ static void handle_passageways()
 
 				//Move camera down
 				if (!ctx.time_up) {
-					ctx.cam.yvel = CAMERA_YVEL;
+					ctx.camera.yvel = CAMERA_YVEL;
 				}
 			}
 		}
@@ -996,7 +998,7 @@ static void handle_passageways()
 
 				//Move camera up
 				if (!ctx.time_up) {
-					ctx.cam.yvel = -CAMERA_YVEL;
+					ctx.camera.yvel = -CAMERA_YVEL;
 				}
 			}
 		}
@@ -1250,11 +1252,11 @@ static void handle_triggers()
 			ctx.hen.acc = 0;
 			start_animation(ANIM_HEN);
 		} else { //If not a hen, then trigger a passing car
-			ctx.car.x = MAKE_FIXED(tr->x - (VSCREEN_MAX_WIDTH / 2) - 128);
-			ctx.car.xvel = PXS_1200;
-			ctx.car.type = tr->what;
-			ctx.car.threw_peel = false;
-			ctx.car.peel_throw_x = tr->x + 72;
+			ctx.passing_car.x = MAKE_FIXED(tr->x - (VSCREEN_MAX_WIDTH / 2) - 128);
+			ctx.passing_car.xvel = PXS_1200;
+			ctx.passing_car.color = tr->what;
+			ctx.passing_car.threw_peel = false;
+			ctx.passing_car.peel_throw_x = tr->x + 72;
 			start_animation(ANIM_CAR_WHEELS);
 		}
 
@@ -1380,15 +1382,15 @@ static void handle_respawn()
 
 	ctx.player.x = MAKE_FIXED(rx);
 	ctx.player.y = MAKE_FIXED(ry);
-	ctx.player.oldx = MAKE_FIXED(rx);
-	ctx.player.oldy = MAKE_FIXED(ry);
+	ctx.player.old_x = MAKE_FIXED(rx);
+	ctx.player.old_y = MAKE_FIXED(ry);
 	ctx.player.state = PLAYER_STATE_FLICKER;
 	ctx.player.fell = false;
 
 	//Retreat camera if needed
-	if (FIXED_TO_INT(ctx.cam.x) > rx - 64) {
-		ctx.cam.xdest = rx - 64;
-		ctx.cam.xvel = -CAMERA_XVEL;
+	if (FIXED_TO_INT(ctx.camera.x) > rx - 64) {
+		ctx.camera.xdest = rx - 64;
+		ctx.camera.xvel = -CAMERA_XVEL;
 	}
 
 	audio_stop_sfx(SFX_FALL);
@@ -1460,7 +1462,7 @@ static void handle_player_state_change()
 //Updates the position of the camera
 static void move_camera()
 {
-	PlayCamera* cam = &ctx.cam;
+	PlayCamera* cam = &ctx.camera;
 
 	//Horizontal camera movement
 	if (cam->xvel != 0) {
@@ -1660,7 +1662,7 @@ static void move_push_arrow()
 //later when rendering)
 static void position_light_pole()
 {
-	int camx = FIXED_TO_INT(ctx.cam.x) + (VSCREEN_MAX_WIDTH / 2);
+	int camx = FIXED_TO_INT(ctx.camera.x) + (VSCREEN_MAX_WIDTH / 2);
 	ctx.pole_x = camx - (camx % POLE_DISTANCE) + 16;
 }
 
@@ -1673,7 +1675,7 @@ static void update_sequence()
 {
 	Player* pl = &ctx.player;
 	Bus* bus = &ctx.bus;
-	PlayCamera* cam = &ctx.cam;
+	PlayCamera* cam = &ctx.camera;
 	MovingPeel* thrown_peel = &ctx.moving_peels[MOVING_PEEL_THROWN];
 
 	//Cutscene objects
@@ -1807,7 +1809,7 @@ static void update_sequence()
 		//----------------------------------------------------------------------
 		case 30: //SEQ_TIMEUP_BUS_NEAR
 			//Camera moves towards the bus
-			if (ctx.car.x > 0) break; //Wait until the passing car and hen are
+			if (ctx.passing_car.x > 0) break; //Wait until the passing car and hen are
 			if (ctx.hen.x > 0) break; //not visible anymore
 			cam->follow_player = false;
 			cam->xdest = ctx.level_size_pixels;
@@ -1844,7 +1846,7 @@ static void update_sequence()
 			cam->x = cam->xmax;
 			cam->y = 0;
 			cam->fixed_at_rightmost = true;
-			ctx.car.x = 0;
+			ctx.passing_car.x = 0;
 			ctx.hen.x = 0;
 			ctx.wipe_in = true;
 			ctx.sequence_delay = SECS_05;

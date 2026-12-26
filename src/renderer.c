@@ -318,7 +318,7 @@ static void draw_play()
 	//Background color
 	draw_sprite_stretch(ctx->sky_color, 0, 0, vscreen_width, vscreen_height);
 
-	camy = FIXED_TO_INT(ctx->cam.y);
+	camy = FIXED_TO_INT(ctx->camera.y);
 
 	//Determine topmost camera Y position from virtual screen (vscreen) height
 	topcamy = 0;
@@ -330,7 +330,7 @@ static void draw_play()
 		camy = topcamy;
 	}
 
-	draw_offset_x = FIXED_TO_INT(ctx->cam.x);
+	draw_offset_x = FIXED_TO_INT(ctx->camera.x);
 	draw_offset_y = camy - (vscreen_height - VSCREEN_MAX_HEIGHT);
 
 	if (ctx->ending) {
@@ -415,15 +415,15 @@ static void draw_play()
 	}
 
 	//Passing car
-	if (ctx->car.x > 0) {
-		x = FIXED_TO_INT(ctx->car.x);
+	if (ctx->passing_car.x > 0) {
+		x = FIXED_TO_INT(ctx->passing_car.x);
 		y = PASSING_CAR_Y;
 		frame = ctx->anims[ANIM_CAR_WHEELS].frame;
 
 		spr = SPR_CAR_BLUE;
-		if (ctx->car.type == CAR_SILVER) {
+		if (ctx->passing_car.color == CAR_SILVER) {
 			spr = SPR_CAR_SILVER;
-		} else if (ctx->car.type == CAR_YELLOW) {
+		} else if (ctx->passing_car.color == CAR_YELLOW) {
 			spr = SPR_CAR_YELLOW;
 		}
 
@@ -498,17 +498,13 @@ static void draw_play()
 	draw_sprite(SPR_POLE, ctx->pole_x + POLE_DISTANCE, POLE_Y, 0);
 
 	//Bus stop signs
-	if (ctx->bus_stop_signs[0].x > 0) {
-		x = ctx->bus_stop_signs[0].x;
-		y = BUS_STOP_SIGN_Y;
+	for (i = 0; i < MAX_BUS_STOP_SIGNS; i++) {
+		if (ctx->bus_stop_signs[i].x > 0) {
+			x = ctx->bus_stop_signs[i].x;
+			y = BUS_STOP_SIGN_Y;
 
-		draw_sprite(SPR_BUS_STOP_SIGN, x, y, 0);
-	}
-	if (ctx->bus_stop_signs[1].x > 0) {
-		x = ctx->bus_stop_signs[1].x;
-		y = BUS_STOP_SIGN_Y;
-
-		draw_sprite(SPR_BUS_STOP_SIGN, x, y, 0);
+			draw_sprite(SPR_BUS_STOP_SIGN, x, y, 0);
+		}
 	}
 
 	//Parked vehicles

@@ -995,16 +995,16 @@ static void start_level(int level_num, int difficulty, bool skip_initial_sequenc
 	//sign 3 and so on
 	play_ctx->bus.route_sign = level_num - 1;
 
-	//Position the first bus stop sign (absent if it is the first level)
-	play_ctx->bus_stop_signs[0].x = 0;
-	if (level_num > 1) {
-		play_ctx->bus_stop_signs[0].x = 176;
-	}
-
-	//Position the second bus stop sign
+	//Position bus stop signs
+	play_ctx->bus_stop_signs[0].x = 176;
 	play_ctx->bus_stop_signs[1].x = play_ctx->level_size_pixels - 40;
 
-	play_ctx->cam.fixed_at_leftmost = true;
+	//The first bus stop sign is absent if it is the first level
+	if (level_num == 1) {
+		play_ctx->bus_stop_signs[0].x = 0;
+	}
+
+	play_ctx->camera.fixed_at_leftmost = true;
 
 	audio_play_bgm(play_ctx->bgm);
 	wipe_cmd = WIPECMD_IN;

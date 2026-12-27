@@ -192,8 +192,6 @@ void play_clear()
 	ctx.num_coins = 0;
 	ctx.num_banana_peels = 0;
 	ctx.num_gushes = 0;
-	ctx.num_solids = 0;
-	ctx.num_triggers = 0;
 
 	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
 		ctx.pushable_crates[i].x = 0;
@@ -209,10 +207,6 @@ void play_clear()
 		ctx.cutscene_objects[i].yvel = 0;
 		ctx.cutscene_objects[i].acc = 0;
 		ctx.cutscene_objects[i].grav = 0;
-	}
-
-	for (i = 0; i < MAX_TRIGGERS; i++) {
-		ctx.triggers[i].x = 0;
 	}
 
 	ctx.push_arrow.xoffs = 0;
@@ -241,6 +235,8 @@ void play_clear()
 	ctx.num_ropes = 0;
 	ctx.num_springs = 0;
 	ctx.num_respawn_points = 0;
+	ctx.num_solids = 0;
+	ctx.num_triggers = 0;
 
 	for (i = 0; i < MAX_BUS_STOP_SIGNS; i++) {
 		ctx.bus_stop_signs[i].x = 0;
@@ -255,6 +251,10 @@ void play_clear()
 
 	for (i = 0; i < MAX_PASSAGEWAYS; i++) {
 		ctx.passageways[i].x = 0;
+	}
+
+	for (i = 0; i < MAX_TRIGGERS; i++) {
+		ctx.triggers[i].x = 0;
 	}
 }
 

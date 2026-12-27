@@ -1154,21 +1154,19 @@ typedef struct {
 	int                         num_coins;
 	int                         num_banana_peels;
 	int                         num_gushes;
-	int                         num_solids;
-	int                         num_triggers;
 
 	Coin                        coins[MAX_COINS];
 	BananaPeel                  banana_peels[MAX_BANANA_PEELS];
 	Gush                        gushes[MAX_GUSHES];
 	PushableCrate               pushable_crates[MAX_PUSHABLE_CRATES];
 	CutsceneObject              cutscene_objects[MAX_CUTSCENE_OBJECTS];
-	Solid                       solids[MAX_SOLIDS];
-	Trigger                     triggers[MAX_TRIGGERS];
 
 	PushArrow                   push_arrow;
 	MovingPeel                  moving_peels[MAX_MOVING_PEELS];
 	CoinSpark                   coin_sparks[MAX_COIN_SPARKS];
 	CrackParticle               crack_particles[MAX_CRACK_PARTICLES];
+
+	//The data below does not change until another level is loaded
 
 	int                         num_level_columns;
 	int                         level_size_pixels;
@@ -1180,6 +1178,8 @@ typedef struct {
 	int                         num_ropes;
 	int                         num_springs;
 	int                         num_respawn_points;
+	int                         num_solids;
+	int                         num_triggers;
 
 	BusStopSign                 bus_stop_signs[MAX_BUS_STOP_SIGNS];
 	LevelColumn                 level_columns[MAX_LEVEL_COLUMNS];
@@ -1189,6 +1189,8 @@ typedef struct {
 	Rope                        ropes[MAX_ROPES];
 	Spring                      springs[MAX_SPRINGS];
 	RespawnPoint                respawn_points[MAX_RESPAWN_POINTS];
+	Solid                       solids[MAX_SOLIDS];
+	Trigger                     triggers[MAX_TRIGGERS];
 } PlayCtx;
 
 

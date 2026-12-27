@@ -236,7 +236,6 @@ void play_clear()
 	ctx.num_springs = 0;
 	ctx.num_respawn_points = 0;
 	ctx.num_solids = 0;
-	ctx.num_triggers = 0;
 
 	for (i = 0; i < MAX_BUS_STOP_SIGNS; i++) {
 		ctx.bus_stop_signs[i].x = 0;

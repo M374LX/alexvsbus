@@ -1179,7 +1179,6 @@ typedef struct {
 	int                         num_springs;
 	int                         num_respawn_points;
 	int                         num_solids;
-	int                         num_triggers;
 
 	BusStopSign                 bus_stop_signs[MAX_BUS_STOP_SIGNS];
 	LevelColumn                 level_columns[MAX_LEVEL_COLUMNS];

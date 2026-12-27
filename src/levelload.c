@@ -515,7 +515,10 @@ static bool check_numbers()
 	if (num_respawn_points > MAX_RESPAWN_POINTS) return false;
 	if (num_ropes > MAX_ROPES) return false;
 	if (num_springs > MAX_SPRINGS) return false;
-	if (num_triggers > MAX_TRIGGERS) return false;
+
+	//At least one free slot is needed for a dummy trigger indicating the end of
+	//the list
+	if (num_triggers > MAX_TRIGGERS - 1) return false;
 
 	//Ensure there are enough slots for the banana peels thrown from cars
 	if (num_banana_peels + num_car_triggers > MAX_BANANA_PEELS) return false;
@@ -1025,8 +1028,6 @@ static bool add_triggers()
 		ctx->triggers[num_triggers].what = what;
 		num_triggers++;
 	}
-
-	ctx->num_triggers = num_triggers;
 
 	return true;
 }

@@ -630,19 +630,11 @@ static void move_objects()
 		PushableCrate* crate = &ctx.pushable_crates[i];
 
 		if (crate->x > 0 && crate->pushed) {
-			int x;
-			Solid* sol = &ctx.solids[crate->solid];
-
 			crate->x += PXS_72;
-			x = FIXED_TO_INT(crate->x);
 
-			if (x >= crate->xmax) {
-				x = crate->xmax;
-				crate->x = MAKE_FIXED(x);
+			if (FIXED_TO_INT(crate->x) >= crate->xmax) {
+				crate->x = MAKE_FIXED(crate->xmax);
 			}
-
-			sol->left  = x;
-			sol->right = x + 24;
 		}
 	}
 
@@ -761,7 +753,7 @@ static void move_player()
 	}
 }
 
-//Prevents the player character from moving across solids
+//Prevents the player character from moving across solids and pushable crates
 static void handle_solids()
 {
 	Player* pl = &ctx.player;
@@ -786,7 +778,7 @@ static void handle_solids()
 
 			//Skip solids that are out of the reach of the player character's
 			//bounding box in the opposite axis (Y)
-			if (sol->top >= pl_bottom || sol->bottom < pl_top) continue;
+			if (sol->top >= pl_bottom || sol->bottom <= pl_top) continue;
 
 			if (moved_right) {
 				if (sol->left < limit && sol->left >= pl_right) {
@@ -795,6 +787,29 @@ static void handle_solids()
 			} else {
 				if (sol->right > limit && sol->right <= pl_left) {
 					limit = sol->right;
+				}
+			}
+		}
+
+		//Iterate through the pushable crates to find the horizontal limit
+		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
+			int crate_left = FIXED_TO_INT(ctx.pushable_crates[i].x);
+			int crate_right = crate_left + LEVEL_BLOCK_SIZE;
+			int crate_top = PUSHABLE_CRATE_Y;
+			int crate_bottom = crate_top + LEVEL_BLOCK_SIZE;
+
+			//No more crates
+			if (crate_left <= 0) break;
+
+			if (crate_top >= pl_bottom || crate_bottom < pl_top) continue;
+
+			if (moved_right) {
+				if (crate_left < limit && crate_left >= pl_right) {
+					limit = crate_left;
+				}
+			} else {
+				if (crate_right > limit && crate_right <= pl_left) {
+					limit = crate_right;
 				}
 			}
 		}
@@ -826,9 +841,9 @@ static void handle_solids()
 		int ledge_right = 0;
 		int i;
 
-		//Detect if the player character's bounding box is on a ledge while
-		//the sprite appears to be standing on the air, so we can prevent
-		//this weird visual effect
+		//Iterate through the solids to detect if the player character's
+		//bounding box is on a ledge while the sprite appears to be standing on
+		//the air, so we can prevent this weird visual effect
 		for (i = 0; i < ctx.num_solids; i++) {
 			Solid* sol = &ctx.solids[i];
 			int type = sol->type;
@@ -851,6 +866,26 @@ static void handle_solids()
 				//the player character's bounding box is on a passageway exit
 				if (type == SOL_PASSAGEWAY_EXIT && sol->left <= pl_right) {
 					ledge_right = 0;
+				}
+			}
+		}
+
+		//Do the same ledge test on pushable crates
+		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
+			int crate_left = FIXED_TO_INT(ctx.pushable_crates[i].x);
+			int crate_right = crate_left + LEVEL_BLOCK_SIZE;
+			int crate_top = PUSHABLE_CRATE_Y;
+
+			//No more crates
+			if (crate_left <= 0) break;
+
+			if (crate_left >= pl_right || crate_right <= pl_left) continue;
+
+			if (pl->xvel != 0 || crate_top != pl_bottom) continue;
+
+			if (ledge_right == 0) {
+				if (crate_right <= pl_left + 4) {
+					ledge_right = crate_right;
 				}
 			}
 		}
@@ -911,6 +946,24 @@ static void handle_solids()
 
 				if (sol->bottom > limit && sol->bottom <= pl_top) {
 					limit = sol->bottom;
+				}
+			}
+		}
+
+		//Iterate through the pushable crates to find the vertical limit
+		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
+			int crate_left = FIXED_TO_INT(ctx.pushable_crates[i].x);
+			int crate_right = crate_left + LEVEL_BLOCK_SIZE;
+			int crate_top = PUSHABLE_CRATE_Y;
+
+			//No more crates
+			if (crate_left <= 0) break;
+
+			if (crate_left >= pl_right || crate_right <= pl_left) continue;
+
+			if (moved_down) {
+				if (crate_top < limit && crate_top >= pl_bottom) {
+					limit = crate_top;
 				}
 			}
 		}
@@ -1073,9 +1126,10 @@ static void handle_player_interactions()
 	}
 	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
 		PushableCrate* crate = &ctx.pushable_crates[i];
-		Solid* sol;
-		int x = FIXED_TO_INT(ctx.player.x) + 24;
-		int y = FIXED_TO_INT(ctx.player.y) + 48;
+		int px = FIXED_TO_INT(ctx.player.x) + 24;
+		int py = FIXED_TO_INT(ctx.player.y) + 48;
+		int crate_x = FIXED_TO_INT(crate->x);
+		int crate_y = PUSHABLE_CRATE_Y;
 
 		//If the X position of the crate is zero or negative, there are no more
 		//crates to check
@@ -1085,12 +1139,11 @@ static void handle_player_interactions()
 		if (crate->pushed) continue;
 
 		//If the point at offset (24, 48) from the player character does not
-		//overlap the crate's solid, the player is not pushing the crate
-		sol = &ctx.solids[crate->solid];
-		if (x < sol->left)   break;    //No more crates to check
-		if (x > sol->right)  continue;
-		if (y < sol->top)    continue;
-		if (y > sol->bottom) continue;
+		//overlap the crate, the player is not pushing it
+		if (px < crate_x) break; //No more crates to check
+		if (px > crate_x + LEVEL_BLOCK_SIZE) continue;
+		if (py < crate_y) continue;
+		if (py > crate_y + LEVEL_BLOCK_SIZE) continue;
 
 		//If we got here, the player is pushing the crate
 		ctx.crate_push_remaining--;

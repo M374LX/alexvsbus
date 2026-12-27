@@ -50,9 +50,12 @@ Each hole type in a level column has a fixed stack of blocks.
 ## Solids
 
 The solids are what prevents the player character from moving through the floor
-or objects like crates and parked vehicles. These are handled separately from
-the objects themselves. The struct that stores information about solids is
-``Solid``, which is defined in ``defs.h``.
+or objects like unpushable crates, hydrants, and parked vehicles. These are
+handled separately from the objects themselves. The struct that stores
+information about solids is ``Solid``, which is defined in ``defs.h``.
+
+Solids are used only for objects that don't move. As such, pushable crates are
+handled separately from solids.
 
 
 ## Triggers

@@ -1281,19 +1281,6 @@ static bool add_solids()
 		}
 	}
 
-	//Add solids for pushable crates
-	for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
-		int x = FIXED_TO_INT(ctx->pushable_crates[i].x);
-		int y = PUSHABLE_CRATE_Y;
-		int w = LEVEL_BLOCK_SIZE;
-		int h = LEVEL_BLOCK_SIZE;
-
-		//No more pushable crates
-		if (x <= 0) break;
-
-		ctx->pushable_crates[i].solid = add_solid(SOL_FULL, x, y, w, h);
-	}
-
 	//Add solids for overhead signs
 	for (i = 0; i < ctx->num_overhead_signs; i++)
 	{

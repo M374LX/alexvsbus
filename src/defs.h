@@ -989,7 +989,6 @@ typedef struct {
 	int                         xmax;
 	bool                        show_arrow;
 	bool                        pushed;
-	int                         solid; //Index within PlayCtx.solids[]
 } PushableCrate;
 
 typedef struct {
@@ -1003,7 +1002,8 @@ typedef struct {
 } CutsceneObject;
 
 //An invisible area the player character cannot pass through, which is placed
-//along with the floor, crates, and so on
+//along with the floor, crates, and so on, although pushable crates are handled
+//separately because they move
 typedef struct {
 	int                         type;
 	int                         left;

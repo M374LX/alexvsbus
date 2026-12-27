@@ -1126,6 +1126,7 @@ typedef struct {
 
 	int                         pole_x;
 	int                         crate_push_remaining;
+	int                         next_trigger;
 
 	int                         next_coin_spark;
 	int                         next_crack_particle;

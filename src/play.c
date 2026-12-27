@@ -124,6 +124,7 @@ void play_clear()
 	ctx.hit_spring = -1;
 
 	ctx.crate_push_remaining = SECS_07;
+	ctx.next_trigger = 0;
 
 	ctx.next_coin_spark = 0;
 	ctx.next_crack_particle = 0;
@@ -1290,31 +1291,27 @@ static void handle_player_interactions()
 //causes the appearance of a passing car or hen
 static void handle_triggers()
 {
-	int i;
+	Trigger* tr = &ctx.triggers[ctx.next_trigger];
 
-	for (i = 0; i < ctx.num_triggers; i++) {
-		Trigger* tr = &ctx.triggers[i];
+	//No more triggers to check if we have reached the end of the list or the
+	//player character has not yet reached the next one
+	if (tr->x == 0 || FIXED_TO_INT(ctx.player.x) < tr->x) return;
 
-		//Skip triggers that do not exist or the player character has not
-		//reached
-		if (tr->x <= 0 || tr->x > FIXED_TO_INT(ctx.player.x)) continue;
-
-		if (tr->what == TRIGGER_HEN) {
-			ctx.hen.x = MAKE_FIXED(tr->x - (VSCREEN_MAX_WIDTH / 2) - 32);
-			ctx.hen.xvel = PXS_360;
-			ctx.hen.acc = 0;
-			start_animation(ANIM_HEN);
-		} else { //If not a hen, then trigger a passing car
-			ctx.passing_car.x = MAKE_FIXED(tr->x - (VSCREEN_MAX_WIDTH / 2) - 128);
-			ctx.passing_car.xvel = PXS_1200;
-			ctx.passing_car.color = tr->what;
-			ctx.passing_car.threw_peel = false;
-			ctx.passing_car.peel_throw_x = tr->x + 72;
-			start_animation(ANIM_CAR_WHEELS);
-		}
-
-		tr->x = 0;
+	if (tr->what == TRIGGER_HEN) {
+		ctx.hen.x = MAKE_FIXED(tr->x - (VSCREEN_MAX_WIDTH / 2) - 32);
+		ctx.hen.xvel = PXS_360;
+		ctx.hen.acc = 0;
+		start_animation(ANIM_HEN);
+	} else { //If not a hen, then trigger a passing car
+		ctx.passing_car.x = MAKE_FIXED(tr->x - (VSCREEN_MAX_WIDTH / 2) - 128);
+		ctx.passing_car.xvel = PXS_1200;
+		ctx.passing_car.color = tr->what;
+		ctx.passing_car.threw_peel = false;
+		ctx.passing_car.peel_throw_x = tr->x + 72;
+		start_animation(ANIM_CAR_WHEELS);
 	}
+
+	ctx.next_trigger++;
 }
 
 //Does the specifics of the player character's current state

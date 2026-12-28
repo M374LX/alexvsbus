@@ -757,41 +757,87 @@ static void move_player()
 static void handle_solids()
 {
 	Player* pl = &ctx.player;
+	int limit;
+	int i;
 
+	//Start with the old position of the player character's bounding box
 	int pl_left   = FIXED_TO_INT(pl->old_x) + PLAYER_BOX_OFFSET_X;
 	int pl_right  = pl_left + PLAYER_BOX_WIDTH;
 	int pl_top    = FIXED_TO_INT(pl->old_y);
 	int pl_bottom = pl_top + pl->height;
 
-	//Do the X axis (if the player character has moved in this axis)
-	if (pl->x != pl->old_x) {
-		bool moved_right = (pl->x > pl->old_x);
-		int limit = moved_right ? 30000 : 0;
-		int i;
+	//Do the X axis
+	if (pl->x > pl->old_x) { //Handle movement to the right
+		limit = 30000;
 
-		//Iterate through the solids to find the horizontal limit
+		//Iterate through the solids to find the right limit
 		for (i = 0; i < ctx.num_solids; i++) {
 			Solid* sol = &ctx.solids[i];
 
-			//Only solids of type SOL_FULL are taken into account
+			//Only solids of the SOL_FULL type are taken into account in the X
+			//axis
 			if (sol->type != SOL_FULL) continue;
 
 			//Skip solids that are out of the reach of the player character's
 			//bounding box in the opposite axis (Y)
 			if (sol->top >= pl_bottom || sol->bottom <= pl_top) continue;
 
-			if (moved_right) {
-				if (sol->left < limit && sol->left >= pl_right) {
-					limit = sol->left;
-				}
-			} else {
-				if (sol->right > limit && sol->right <= pl_left) {
-					limit = sol->right;
-				}
+			if (sol->left < limit && sol->left >= pl_right) {
+				limit = sol->left;
 			}
 		}
 
-		//Iterate through the pushable crates to find the horizontal limit
+		//Iterate through the pushable crates to find the right limit
+		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
+			int crate_left   = FIXED_TO_INT(ctx.pushable_crates[i].x);
+			int crate_right  = crate_left + LEVEL_BLOCK_SIZE;
+			int crate_top    = PUSHABLE_CRATE_Y;
+			int crate_bottom = crate_top + LEVEL_BLOCK_SIZE;
+
+			//No more crates
+			if (crate_left <= 0) break;
+
+			//Skip crates that are out of the reach of the player character's
+			//bounding box in the opposite axis (Y)
+			if (crate_top >= pl_bottom || crate_bottom <= pl_top) continue;
+
+			if (crate_left < limit && crate_left >= pl_right) {
+				limit = crate_left;
+			}
+		}
+
+		//Move to the new X position of the player character's bounding box
+		pl_left = FIXED_TO_INT(pl->x) + PLAYER_BOX_OFFSET_X;
+		pl_right = pl_left + PLAYER_BOX_WIDTH;
+
+		//Apply the right limit
+		if (pl_right >= limit) {
+			pl_right = limit;
+			pl_left = pl_right - PLAYER_BOX_WIDTH;
+			pl->x = MAKE_FIXED(pl_left - PLAYER_BOX_OFFSET_X);
+			pl->xvel = 0;
+		}
+	} else if (pl->x < pl->old_x) { //Handle movement to the left
+		limit = 0;
+
+		//Iterate through the solids to find the left limit
+		for (i = 0; i < ctx.num_solids; i++) {
+			Solid* sol = &ctx.solids[i];
+
+			//Only solids of the SOL_FULL type are taken into account in the X
+			//axis
+			if (sol->type != SOL_FULL) continue;
+
+			//Skip solids that are out of the reach of the player character's
+			//bounding box in the opposite axis (Y)
+			if (sol->top >= pl_bottom || sol->bottom <= pl_top) continue;
+
+			if (sol->right > limit && sol->right <= pl_left) {
+				limit = sol->right;
+			}
+		}
+
+		//Iterate through the pushable crates to find the left limit
 		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
 			int crate_left = FIXED_TO_INT(ctx.pushable_crates[i].x);
 			int crate_right = crate_left + LEVEL_BLOCK_SIZE;
@@ -801,96 +847,140 @@ static void handle_solids()
 			//No more crates
 			if (crate_left <= 0) break;
 
-			if (crate_top >= pl_bottom || crate_bottom < pl_top) continue;
+			//Skip crates that are out of the reach of the player character's
+			//bounding box in the opposite axis (Y)
+			if (crate_top >= pl_bottom || crate_bottom <= pl_top) continue;
 
-			if (moved_right) {
-				if (crate_left < limit && crate_left >= pl_right) {
-					limit = crate_left;
-				}
-			} else {
-				if (crate_right > limit && crate_right <= pl_left) {
-					limit = crate_right;
-				}
+			if (crate_right > limit && crate_right <= pl_left) {
+				limit = crate_right;
 			}
 		}
 
+		//Move to the new X position of the player character's bounding box
 		pl_left = FIXED_TO_INT(pl->x) + PLAYER_BOX_OFFSET_X;
 		pl_right = pl_left + PLAYER_BOX_WIDTH;
 
-		if (moved_right) {
-			if (pl_right >= limit) {
-				pl_right = limit;
-				pl_left = pl_right - PLAYER_BOX_WIDTH;
-				pl->x = MAKE_FIXED(pl_left - PLAYER_BOX_OFFSET_X);
-				pl->xvel = 0;
-			}
-		} else {
-			if (pl_left <= limit) {
-				pl_left = limit;
-				pl_right = pl_left + PLAYER_BOX_WIDTH;
-				pl->x = MAKE_FIXED(pl_left - PLAYER_BOX_OFFSET_X);
-				pl->xvel = 0;
-			}
+		//Apply the left limit
+		if (pl_left <= limit) {
+			pl_left = limit;
+			pl_right = pl_left + PLAYER_BOX_WIDTH;
+			pl->x = MAKE_FIXED(pl_left - PLAYER_BOX_OFFSET_X);
+			pl->xvel = 0;
 		}
 	}
 
-	//Do the Y axis (if the player character has moved in this axis)
-	if (pl->y != pl->old_y) {
-		bool moved_down = (pl->y > pl->old_y);
-		int limit = moved_down ? 30000 : 0;
+	//Do the Y axis
+	if (pl->y > pl->old_y) { //Handle downward movement
 		int ledge_right = 0;
-		int i;
 
-		//Iterate through the solids to detect if the player character's
-		//bounding box is on a ledge while the sprite appears to be standing on
-		//the air, so we can prevent this weird visual effect
+		limit = 30000;
+
+		//Iterate through the solids to find the bottom limit; additionally,
+		//check if the player character's bounding box is on a ledge so we can
+		//prevent a weird visual effect in which it looks like the player
+		//character is standing on air
 		for (i = 0; i < ctx.num_solids; i++) {
 			Solid* sol = &ctx.solids[i];
-			int type = sol->type;
-
-			//Only solids of these two types are taken into account
-			if (type != SOL_FULL && type != SOL_PASSAGEWAY_EXIT) continue;
+			int type   = sol->type;
+			int top    = sol->top;
 
 			//Skip solids that are out of the reach of the player character's
 			//bounding box in the opposite axis (X)
 			if (sol->left >= pl_right || sol->right <= pl_left) continue;
 
-			if (pl->xvel != 0 || sol->top != pl_bottom) continue;
+			//Skip solids that are above the player character
+			if (sol->bottom < pl_top) continue;
 
-			if (ledge_right == 0) {
-				if (type == SOL_FULL && sol->right <= pl_left + 4) {
-					ledge_right = sol->right;
+			if (type == SOL_FULL) {
+				//Do the ledge detection
+				if (ledge_right == 0 && pl->xvel == 0) {
+					if (top == pl_bottom && sol->right <= pl_left + 4) {
+						ledge_right = sol->right;
+					}
 				}
-			} else {
+			} else if (type == SOL_PASSAGEWAY_EXIT) {
 				//Prevent an undesirable ledge detection when the right side of
 				//the player character's bounding box is on a passageway exit
-				if (type == SOL_PASSAGEWAY_EXIT && sol->left <= pl_right) {
-					ledge_right = 0;
+				if (ledge_right != 0 && pl->xvel == 0) {
+					if (sol->left <= pl_right) {
+						ledge_right = 0;
+					}
+				}
+			} else if (type == SOL_PASSAGEWAY_ENTRY) {
+				//When moving down, ignore passageway entry solids, which
+				//are intended to prevent the player character from leaving
+				//the passageway through the entry
+				continue;
+			}
+
+			//Determine the top of slope position the player character is at, if
+			//any
+			if (type == SOL_SLOPE_UP && pl_right < sol->right) {
+				top = sol->bottom + (sol->left - pl_right);
+			} else if (type == SOL_SLOPE_DOWN && pl_left > sol->left) {
+				top = sol->top - (sol->left - pl_left);
+			}
+
+			if (top < limit) {
+				if (top >= pl_bottom) {
+					limit = top;
+				} else if (type == SOL_SLOPE_UP) {
+					limit = top;
+				} else if (type == SOL_SLOPE_DOWN) {
+					limit = top;
+				} else if (type == SOL_KEEP_ON_TOP) {
+					limit = top;
 				}
 			}
 		}
 
-		//Do the same ledge test on pushable crates
+		//Iterate through the pushable crates to find the bottom limit, as well
+		//as the ledge the player character is on, if any
 		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
-			int crate_left = FIXED_TO_INT(ctx.pushable_crates[i].x);
+			int crate_left  = FIXED_TO_INT(ctx.pushable_crates[i].x);
 			int crate_right = crate_left + LEVEL_BLOCK_SIZE;
-			int crate_top = PUSHABLE_CRATE_Y;
+			int crate_top   = PUSHABLE_CRATE_Y;
 
 			//No more crates
 			if (crate_left <= 0) break;
 
+			//Skip crates that are out of the reach of the player character's
+			//bounding box in the opposite axis (X)
 			if (crate_left >= pl_right || crate_right <= pl_left) continue;
 
-			if (pl->xvel != 0 || crate_top != pl_bottom) continue;
-
-			if (ledge_right == 0) {
-				if (crate_right <= pl_left + 4) {
+			//Do the ledge detection
+			if (ledge_right == 0 && pl->xvel == 0) {
+				if (crate_top == pl_bottom && crate_right <= pl_left + 4) {
 					ledge_right = crate_right;
 				}
 			}
+
+			if (crate_top < limit && crate_top >= pl_bottom) {
+				limit = crate_top;
+			}
 		}
 
-		//Iterate through the solids to find the vertical limit
+		//Move to the new Y position of the player character's bounding box
+		pl_top = FIXED_TO_INT(pl->y);
+		pl_bottom = pl_top + pl->height;
+
+		if (pl_bottom >= limit) {
+			//Move the player character to the right if on a ledge
+			if (ledge_right != 0) {
+				pl->x = MAKE_FIXED(ledge_right - PLAYER_BOX_OFFSET_X);
+			}
+
+			//Apply the bottom limit
+			pl_bottom = limit;
+			pl_top = pl_bottom - pl->height;
+			pl->y = MAKE_FIXED(pl_top);
+			pl->yvel = 0;
+			pl->on_floor = true;
+		}
+	} else if (pl->y < pl->old_y) { //Handle upward movement
+		limit = 0;
+
+		//Iterate through the solids to find the top limit
 		for (i = 0; i < ctx.num_solids; i++) {
 			Solid* sol = &ctx.solids[i];
 
@@ -898,92 +988,27 @@ static void handle_solids()
 			//bounding box in the opposite axis (X)
 			if (sol->left >= pl_right || sol->right <= pl_left) continue;
 
-			if (moved_down) {
-				int type = sol->type;
-				int top  = sol->top;
-				bool check_limit;
+			//Skip passageway exit solids if the player character is moving
+			//upwards at a high enough velocity, as when hitting a spring
+			if (sol->type == SOL_PASSAGEWAY_EXIT && pl->yvel < -PXS_162) {
+				continue;
+			}
 
-				if (sol->bottom < pl_top) {
-					continue;
-				}
-
-				if (type == SOL_PASSAGEWAY_ENTRY) {
-					//When moving down, ignore passageway entry solids, which
-					//are intended to prevent the player character from leaving
-					//the passageway through the entry
-					continue;
-				}
-
-				//Determine the top of slope position the player character is at
-				if (type == SOL_SLOPE_UP && pl_right < sol->right) {
-					top = sol->bottom + (sol->left - pl_right);
-				} else if (type == SOL_SLOPE_DOWN && pl_left > sol->left) {
-					top = sol->top - (sol->left - pl_left);
-				}
-
-				//Determine if the limit should be checked
-				check_limit = false;
-				if (top >= pl_bottom) {
-					check_limit = true;
-				} else if (type == SOL_SLOPE_UP) {
-					check_limit = true;
-				} else if (type == SOL_SLOPE_DOWN) {
-					check_limit = true;
-				} else if (type == SOL_KEEP_ON_TOP) {
-					check_limit = true;
-				}
-
-				if (check_limit && top < limit) {
-					limit = top;
-				}
-			} else {
-				if (sol->type == SOL_PASSAGEWAY_EXIT && pl->yvel < -PXS_162) {
-					//Skip passageway exit solids if the player character is
-					//moving upwards at a high enough velocity, as when hitting
-					//a spring
-					continue;
-				}
-
-				if (sol->bottom > limit && sol->bottom <= pl_top) {
-					limit = sol->bottom;
-				}
+			if (sol->bottom > limit && sol->bottom <= pl_top) {
+				limit = sol->bottom;
 			}
 		}
 
-		//Iterate through the pushable crates to find the vertical limit
-		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
-			int crate_left = FIXED_TO_INT(ctx.pushable_crates[i].x);
-			int crate_right = crate_left + LEVEL_BLOCK_SIZE;
-			int crate_top = PUSHABLE_CRATE_Y;
+		//Move to the new Y position of the player character's bounding box
+		pl_top = FIXED_TO_INT(pl->y);
+		pl_bottom = pl_top + pl->height;
 
-			//No more crates
-			if (crate_left <= 0) break;
-
-			if (crate_left >= pl_right || crate_right <= pl_left) continue;
-
-			if (moved_down) {
-				if (crate_top < limit && crate_top >= pl_bottom) {
-					limit = crate_top;
-				}
-			}
-		}
-
-		if (moved_down) {
-			if (FIXED_TO_INT(pl->y) + pl->height >= limit) {
-				//Move the player character if on a ledge
-				if (ledge_right != 0) {
-					pl->x = MAKE_FIXED(ledge_right - PLAYER_BOX_OFFSET_X);
-				}
-
-				pl->y = MAKE_FIXED(limit - pl->height);
-				pl->yvel = 0;
-				pl->on_floor = true;
-			}
-		} else {
-			if (FIXED_TO_INT(pl->y) <= limit) {
-				pl->y = MAKE_FIXED(limit);
-				pl->yvel = 0;
-			}
+		//Apply the top limit
+		if (pl_top <= limit) {
+			pl_top = limit;
+			pl_bottom = pl_top + pl->height;
+			pl->y = MAKE_FIXED(pl_top);
+			pl->yvel = 0;
 		}
 	}
 }

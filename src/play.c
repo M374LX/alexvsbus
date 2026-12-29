@@ -356,6 +356,8 @@ static void position_camera()
 		}
 	}
 
+	cam_x = FIXED_TO_INT(cam->x);
+
 	//Keep the camera within the level boundaries
 	if (cam->fixed_at_rightmost || cam_x > cam->xmax) {
 		cam->x = MAKE_FIXED(cam->xmax);
@@ -1569,8 +1571,8 @@ static void move_camera()
 //Prevents the player character from moving off the level's boundaries
 static void keep_player_within_limits()
 {
-	if (ctx.player.x < 48) {
-		ctx.player.x = 48;
+	if (FIXED_TO_INT(ctx.player.x) < 48) {
+		ctx.player.x = MAKE_FIXED(48);
 		ctx.player.xvel = 0;
 
 		if (ctx.player.on_floor) {

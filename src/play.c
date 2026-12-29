@@ -790,7 +790,6 @@ static void handle_solids()
 		//Iterate through the pushable crates to find the right limit
 		for (i = 0; i < MAX_PUSHABLE_CRATES; i++) {
 			int crate_left   = FIXED_TO_INT(ctx.pushable_crates[i].x);
-			int crate_right  = crate_left + LEVEL_BLOCK_SIZE;
 			int crate_top    = PUSHABLE_CRATE_Y;
 			int crate_bottom = crate_top + LEVEL_BLOCK_SIZE;
 
